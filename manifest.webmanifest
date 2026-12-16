@@ -1,0 +1,20 @@
+{
+  "name": "Glitch Garden",
+  "short_name": "Glitch Garden",
+  "description": "Sound design environment for modern bass music: Glitch / Beat / Loop cores.",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17121c",
+  "theme_color": "#17121c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,31 +1,43 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17121c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glitch Garden">
 <title>Glitch Garden - Glitch / Beat / Loop</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#17121c;font-family:system-ui,sans-serif}
 body{position:relative}
-#bar{display:flex;gap:10px;padding:10px 12px;height:64px}
+:root{--barH:calc(64px + env(safe-area-inset-top,0px))}
+#bar{display:flex;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;height:var(--barH)}
 .pad{flex:1;border:0;border-radius:16px;font-size:15px;letter-spacing:.14em;cursor:pointer;
  color:#cfc6da;background:linear-gradient(145deg,#241b30,#17121f);
  box-shadow:6px 6px 14px rgba(0,0,0,.55),-4px -4px 10px rgba(255,255,255,.05)}
 .pad .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:9px;vertical-align:1px}
-#bg .dot{background:#ff8ab5}#bb .dot{background:#b58aff}#bl .dot{background:#8ae8ff}
+#bg .dot{background:#ff8ab5}#bb .dot{background:#b58aff}#bl .dot{background:#8ae8ff}#ba .dot{background:#f2eef7}
+#ba{flex:0 0 96px}
 .pad.act{color:#fff;box-shadow:inset 5px 5px 12px rgba(0,0,0,.6),inset -3px -3px 8px rgba(255,255,255,.06)}
-#bg.act{color:#ffc4da}#bb.act{color:#ddccff}#bl.act{color:#bdefff}
+#bg.act{color:#ffc4da}#bb.act{color:#ddccff}#bl.act{color:#bdefff}#ba.act{color:#fff}
 /* All cores stay laid out at full size even while hidden: a display:none
    iframe loads with a zero/default viewport, so the inner pad geometry
    (100vw-based --padM, width media queries, sphere size) is computed for
    the wrong width and pads show shifted on first switch until a tap
    forces relayout. visibility keeps the real viewport from load. */
-iframe{position:absolute;left:0;top:64px;display:block;width:100%;height:calc(100% - 64px);border:0}
+iframe{position:absolute;left:0;top:var(--barH);display:block;width:100%;height:calc(100% - var(--barH));border:0}
 iframe.off{visibility:hidden;pointer-events:none}
-</style></head><body>
+</style><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+</head><body>
 <div id="bar">
 <button class="pad act" id="bg"><span class="dot"></span>glitch</button>
 <button class="pad" id="bb"><span class="dot"></span>beat</button>
 <button class="pad" id="bl"><span class="dot"></span>loop</button>
+<button class="pad" id="ba"><span class="dot"></span>airplay</button>
 </div>
 <iframe id="fg" title="glitch core" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;ja&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
@@ -805,7 +817,7 @@ for(let i=0;i&lt;n;i++){let v=k;if(i&lt;fi)v*=.5-.5*Math.cos(Math.PI*i/fi);if(i&
 return{sr:g.sr,l,r}}
 function thumb(i){const cv=$(&#x27;sp&#x27;).children[i].querySelector(&#x27;canvas&#x27;),x=cv.getContext(&#x27;2d&#x27;),s=SP[i];x.clearRect(0,0,cv.width,cv.height);if(!s)return;const n=s.l.length,W2=cv.width;x.fillStyle=&#x27;#9a9a95&#x27;;
 for(let k=0;k&lt;W2;k+=2){let m=0;for(let j=Math.floor(k*n/W2);j&lt;Math.floor((k+2)*n/W2);j+=8)m=Math.max(m,Math.abs(s.l[j]),Math.abs(s.r[j]));const h=Math.max(1,m*cv.height);x.fillRect(k,(cv.height-h)/2,1.4,h)}}
-function storeSound(i){if(!A)return;const d=prevTarget?(shotMode?prevLast:grabPrev()):(shotMode&amp;&amp;last&amp;&amp;!shotPend)?last:(shotMode&amp;&amp;shotPend)?trim(grabFrom(shotMk,Math.max(.3,Math.min(2.6,A.c.currentTime-shotT0))),1):trim(grab(4));if(prevTarget){prevTarget=false;storeLbl()}armed=false;$(&#x27;store&#x27;).classList.remove(&#x27;act&#x27;);if(!d)return;SP[i]=d;curSnd=d;thumb(i);chord()}
+function storeSound(i){if(!A)return;const d=prevTarget?prevLast:(shotMode&amp;&amp;last&amp;&amp;!shotPend)?last:(shotMode&amp;&amp;shotPend)?trim(grabFrom(shotMk,Math.max(.3,Math.min(2.6,A.c.currentTime-shotT0))),1):trim(grab(4));if(prevTarget){prevTarget=false;storeLbl()}armed=false;$(&#x27;store&#x27;).classList.remove(&#x27;act&#x27;);if(!d)return;SP[i]=d;curSnd=d;thumb(i);chord()}
 function soundPad(i){const s=SP[i];if(!s||!A||!run)return;const _pe=$(&#x27;sp&#x27;).children[i];if(_pe){_pe._flT0=performance.now();_pe._flU=_pe._flT0+(s.l.length/s.sr)*1000;_pe._flS=s}const b=A.c.createBuffer(2,s.l.length,s.sr);b.copyToChannel(s.l,0);b.copyToChannel(s.r,1);const n=A.c.createBufferSource();n.buffer=b;n.connect(A.padG);n.start();curSnd=s;gpulse=Math.min(.7,gpulse+.4)}
 
 /* ---------- voices ---------- */
@@ -870,7 +882,7 @@ const VOICE={glitch:glitchVoice,growl:growlVoice,noise:noiseVoice,glass:glassVoi
 for(const k in VOICE){const f=VOICE[k];VOICE[k]=(m,kp)=&gt;{m.fl=performance.now();f(m,kp)}}
 function fire(kp=0){if(!A||!run)return;const gs=RACK.filter(m=&gt;isGen(m)&amp;&amp;m.on&amp;&amp;m.w);if(!gs.length)return;const wt=gs.map(m=&gt;.1+mv(m,&#x27;dens&#x27;));let x=Math.random()*wt.reduce((a,b)=&gt;a+b,0),i=0;while(i&lt;gs.length-1&amp;&amp;x&gt;wt[i]){x-=wt[i];i++}VOICE[gs[i].type](gs[i],kp)}
 const burst=(n,kp)=&gt;{for(let i=0;i&lt;n;i++)setTimeout(()=&gt;fire(kp),Math.random()*150)};
-let shotMk=0,shotPend=0,shotT0=0;function shot(){if(!A||!run)return;shotMk=A.rp;shotPend=1;shotT0=A.c.currentTime;burst(6,Math.random()-.5);gpulse=.5;clearTimeout(lt);lt=setTimeout(()=&gt;{prevLast=last;last=trim(grabFrom(shotMk,2.6),1);shotPend=0;if(last)curSnd=last},2700)}
+let shotMk=0,shotPend=0,shotT0=0;function shot(){if(!A||!run)return;shotMk=A.rp;shotPend=1;shotT0=A.c.currentTime;burst(6,Math.random()-.5);gpulse=.5;clearTimeout(lt);lt=setTimeout(()=&gt;{last=trim(grabFrom(shotMk,2.6),1);shotPend=0;if(last)curSnd=last},2700)}
 setInterval(()=&gt;{if(!A||!run)return;
 mot*=.9;keyAct*=.88;if(shotMode)return;const act=Math.min(1,mot*1.5+keyAct+.12);
 RACK.forEach(m=&gt;{if(!isGen(m)||!m.on||!m.w)return;const p=act*mv(m,&#x27;dens&#x27;)*.8;for(let i=0;i&lt;3;i++)if(Math.random()&lt;p)VOICE[m.type](m,0)})},50);
@@ -1156,7 +1168,7 @@ ICON.eq=&#x27;&lt;path d=&quot;M6 4v16M12 4v16M18 4v16&quot;/&gt;&lt;circle cx=&
 TY.eq=[&#x27;eq&#x27;,[[&#x27;lg&#x27;,&#x27;low&#x27;,-15,15,0],[&#x27;lf&#x27;,&#x27;low freq&#x27;,40,400,120,1],[&#x27;mg&#x27;,&#x27;mid&#x27;,-15,15,0],[&#x27;mf&#x27;,&#x27;mid freq&#x27;,200,6000,1000,1],[&#x27;hg&#x27;,&#x27;high&#x27;,-15,15,0],[&#x27;hf&#x27;,&#x27;high freq&#x27;,2000,16000,8000,1]],(c,G,O,S,F)=&gt;{const i=G(),o=G(),lo=F(&#x27;lowshelf&#x27;),md=F(&#x27;peaking&#x27;),hi=F(&#x27;highshelf&#x27;);md.Q.value=.9;i.connect(lo);lo.connect(md);md.connect(hi);hi.connect(o);return{i,o,u:v=&gt;{S(lo.gain,v(&#x27;lg&#x27;));S(lo.frequency,v(&#x27;lf&#x27;));S(md.gain,v(&#x27;mg&#x27;));S(md.frequency,v(&#x27;mf&#x27;));S(hi.gain,v(&#x27;hg&#x27;));S(hi.frequency,v(&#x27;hf&#x27;))}}}];function _srcMig(x){const pre=x.pre||0,LO=window.LIBOFF||{glitch:0,growl:0,glass:0,noise:0};if(x.t==&#x27;glitch&#x27;){if(pre&gt;=13){x.t=&#x27;tape&#x27;;x.pre=1+(LO.glitch||0)+(pre-13);return 1}if(pre==8||pre==9){x.pre=0;return 1}if(pre&gt;9){x.pre=pre-2;return 1}}else if(x.t==&#x27;growl&#x27;){if(pre&gt;=7){x.t=&#x27;tape&#x27;;x.pre=1+(LO.growl||0)+(pre-7);return 1}if(pre==2){x.t=&#x27;voice&#x27;;x.pre=0;const p0=x.p||{};x.p={lvl:p0.lvl,dens:p0.dens};return 1}if(pre==3){x.t=&#x27;sub&#x27;;x.pre=0;const p0=x.p||{};x.p={lvl:p0.lvl,dens:p0.dens};return 1}if(pre&gt;3){x.pre=pre-2;return 1}}else if(x.t==&#x27;glass&#x27;){if(pre&gt;=6){x.t=&#x27;tape&#x27;;x.pre=1+(LO.glass||0)+(pre-6);return 1}}else if(x.t==&#x27;noise&#x27;){if(pre&gt;=8){x.t=&#x27;tape&#x27;;x.pre=1+(LO.noise||0)+(pre-8);return 1}}return 0}
 const _om0=openMod;openMod=m=&gt;{checkpoint(&#x27;mod&#x27;,m&amp;&amp;m.id);_om0(m);if(m&amp;&amp;isGen(m)&amp;&amp;m.type!=&#x27;tape&#x27;){const _lb=document.querySelector(&#x27;#sh_mod [data-b=&quot;load&quot;]&#x27;);if(_lb)_lb.remove()}if(m&amp;&amp;m.type==&#x27;limiter&#x27;)document.querySelectorAll(&#x27;#sh_mod .tri&#x27;).forEach(b=&gt;b.style.display=&#x27;none&#x27;)};
 const _render0=render;render=function(){_render0();const mr=document.querySelector(&#x27;.rr[data-tr=&quot;master&quot;]&#x27;);if(!mr)return;const lp=[...mr.querySelectorAll(&#x27;.rp&#x27;)].find(q=&gt;q._m&amp;&amp;q._m.type==&#x27;limiter&#x27;);if(lp)mr.appendChild(lp)};
-const _rd=document.createElement(&#x27;div&#x27;);_rd.id=&#x27;sh_read&#x27;;_rd.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;index&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;起動とモード／長押しの操作／丸ボタン／shuffle／store／compとlimiter／eq／export／tape／ソースの役割／arp／glass／vocoder／puck／global／HD／コードパッド&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glitch core / beat core / loop core&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;この版は、完全に独立したシステムでできています。pink の glitch core は今までの Glitch Garden そのもので、violet の beat core は kick／snare／hat／cymbal に特化した同じ構造のシステムです。cyan 系の loop core は、二つの core のサウンドパッドを素材にして、配置空間に波形を自由に置き、編集スペースで整えてループを組む場所です。画面上部の glitch／beat／loop パッドで切り替えます。ソース、エフェクト、マスター、puck とリンク、shuffle、store とサウンドパッド、コードパッド、プリセット、global 設定は、それぞれの core が別々に持ちます。切り替えても互いに干渉せず、隠れている側も鳴り続けます。プリセットや設定の保存先も分かれています。loop core は sync pads で両 core のサウンドパッドを取り込みます（元のパッドは壊れません）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;起動とモード&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;球体の膜をタップすると起動します。題字のパッドを押していない時は oneshot モード（タップした時だけ鳴ります）、押すと通常モード（自動で鳴り続けます）になります。球体は複数の指で同時に操作できます。指ごとに別の puck を動かしたり、puck を動かしながら別の指で球体をタップ／長押ししたりできます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;長押しの操作&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;対象&lt;/th&gt;&lt;th&gt;長押しすると&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;球体&lt;/td&gt;&lt;td&gt;音が鳴り続ける&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;store&lt;/td&gt;&lt;td&gt;一つ前に鳴らした音が、登録する対象になる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;undo&lt;/td&gt;&lt;td&gt;取り消した変更をやり直す（redo）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;メニューの undo パッドを押すと、直前の変更（shuffle／プリセットの読み込み／音の登録／設定の変更／パッドの追加とON・OFF／puckの追加と削除／コードパッドの選択）を取り消せます。履歴の保存件数は undo パッドのギア（詳細）で 6／12／24／48 から選べます（初期値は 24）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;パラメータの丸ボタン&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;表示&lt;/th&gt;&lt;th&gt;意味&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;無し&lt;/td&gt;&lt;td&gt;shuffle されない&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;丸&lt;/td&gt;&lt;td&gt;shuffle される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;二重丸&lt;/td&gt;&lt;td&gt;puck にアサインされている（shuffle されない）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;タップするたびに「無し → 丸 → 二重丸」の順に変わります。二重丸から無しに戻すと、アサインが外れます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;shuffle の詳細設定&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;shuffle パッドの左下のギアから開く詳細設定で、ON にしたカテゴリだけが shuffle のたびに変わります。右下のギア（placement）では、shuffle で配置されるソースとエフェクトを一つずつ選べます。点いているものだけが配置され、選択は次に開いた時も残ります。全部外すと全てから選ばれます。点いているものが1種類だけの時は、shuffle してもその種類のままになります。カテゴリには replace（別のものに作り替える）と reroll（中身だけを振り直す）があります。assign はカテゴリではなく、構造が変わる shuffle の後にリンクを引き継ぐ（keep）か、指定した個数で作り直す（rebuild）かの設定です。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;カテゴリ&lt;/th&gt;&lt;th&gt;種類&lt;/th&gt;&lt;th&gt;shuffle で起きること&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;ソースが別の種類になり、音色も振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source fx／master fx&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;エフェクトが別の種類になる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;puck の挙動・speed・size が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source sound&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;音色だけが振り直される。source が ON の時は自動で含まれる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck position&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;puck の位置が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chord&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;登録済みのコードの中から選び直される&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;pads が manual の時は、シートのゴミ箱の左にある丸ボタンが付いたパッドだけが作り替えられます（puck の挙動・位置・assign のリンク、ソースの音色も含みます）。丸を外したパッドは固定され、個数は固定された数より小さくできません。assign の個数も、固定puckのリンク数より小さくできません。parameters が manual の時は、丸ボタンが付いたパラメータだけが shuffle されます。all の時は、丸ボタンに関係なく全てのパラメータが shuffle されます（puck にアサインされたパラメータは除きます）。丸ボタンの設定自体は変わらないので、manual に戻せば手動の設定がそのまま使えます。モジュールが作り替えられると、そのモジュールへのリンクは、同じパラメータがある時だけ残り、無い時は外れます。shuffle で変わったもの（作り替えられたモジュール、パラメータが振られたモジュール、puck、アサイン）は、OFF だったものも ON になります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;音の登録（store）&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;store を押してからサウンドパッドを押すと、今鳴っている音がそのパッドに入ります。oneshot の時は、球体をタップしてから約2.7秒後に自動で取り込まれます。&lt;/p&gt;&lt;p class=&quot;rdp&quot;&gt;登録する時の音量の整え方は、store のギア（詳細）で選べます。ceiling は大きすぎる音だけを下げます。元の音量の関係はそのままです。loudness は登録した音どうしの音量感を揃えます。小さい音は持ち上がります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;comp と limiter&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;comp は普通のエフェクトです。limiter はマスターの一番最後に固定された安全装置で、大きな音が飛び出した時だけ抑えます。消せませんが、ON／OFF はできます。hardness で天井の固さを変えられます。0 に近いほど緩やかに丸め、1 に近いほど threshold の高さで硬く止めます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;eq&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;eq は普通のエフェクトです。low／mid／high の3バンドで、各バンドの gain（±15dB）と freq を調整できます。初期値は全部 0dB で、素通りします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;export の2種類&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;save 欄には書き出しボタンが2つあります。記号の下の横線の本数で見分けます。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;記号&lt;/th&gt;&lt;th&gt;書き出されるもの&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 4v11M8 11l4 4 4-4M5 19h14&quot;/&gt;&lt;/svg&gt; 横線1本&lt;/td&gt;&lt;td&gt;全プリセットとライブラリ、設定（placement／puck id／store の整え方／履歴件数／テンポ／キーとコード表記／seed）を .ggarden ファイルに書き出します。読み戻しは presets 欄の import file から行い、設定も戻ります。従来の JSON ファイルも読み込めます&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 3v9M8 8.5l4 4 4-4M5 16.5h14M5 20h14&quot;/&gt;&lt;/svg&gt; 横線2本&lt;/td&gt;&lt;td&gt;サウンドパッドの音を WAV の ZIP に書き出します。名前を入力しておくと、ZIP と中の WAV にその名前が付きます&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;サウンドパッドの音は、登録した波形がそのまま鳴ります。エフェクトはかかりません。書き出しも波形そのままです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;読み込んだファイル&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;tape ソースの load から読み込んだ音源は、ライブラリに入ります。tape の音色名をタップすると一覧から選べます。ファイル名の横の × で消せます。tape は選んだファイルをそのまま通して鳴らします。stock は内蔵のループです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;ソースの役割&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;glitch は短い音の粒を刻む中心のソースです。growl はコードのルートに固定された中低域のうなり、noise はコードの倍音に共鳴する短い息のような質感、perc は合成の打撃音、voice はコードトーン上で母音が移る声、sub は低域の重さを受け持ちます。glass はコードトーンの短い音、arp はコードトーンの細かいフレーズ、tape は読み込んだファイルの再生です。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;arp ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;arp はコードトーンを細かく演奏するソースです。球体をタップした時や自動発音のタイミングで演奏が始まり、一つのフレーズを演奏して終わります。length を最大にしてもフレーズは1秒に満たない長さです。rate が演奏の速さ、gate が一音の長さ、quantize が拍への揃い具合（最大で抜けなし・均等な間隔と強さになり、0に近いほどばらつきます）、pattern が音の選び方（0＝上がる、1＝下がる、2＝往復、3＝ランダム、4＝隣へ歩く）です。音色は all でフレーズごとにランダムに選ばれ、そのフレーズは同じ音色で演奏されます。pluck／ping／chip／glide／bell／pulse／soft を選ぶとその音色に固定されます。legato は音と音が滑らかにつながるレガート系、porta は soft にポルタメントを少し強くかけた音、glock は高音成分の強い鉄琴のような音です。arp を複数置いた場合は、それぞれ独立に鳴ります（単音化は arp ごとです）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glass ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;glass はコードトーンを基音とする短い音です。余韻は短く切れるので、decay のパラメータはありません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;vocoder&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;vocoder は重いエフェクトなので、最大2個までです。上限に達すると、追加一覧の vocoder ボタンが押された状態になり、shuffle でもそれ以上配置されません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;puck の挙動&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;puck のギアから開く設定で、挙動名の両側の矢印で動き方を切り替えられます。挙動名をタップすると一覧から選べます。auto を押すと、挙動・speed・size が振り直されます。speed と size は、ソースやエフェクトのパラメータと同じ形のフェーダーです。リンクのフェーダーは、上が base（揺れの中心）、下が amount（揺れ幅）です。puck 粒子を手で掴んでいる間は挙動の影響を受けず、指の位置にそのまま付きます。離すと挙動に戻ります。最下段の puck id で、puck の見分け方を number（番号）と color（色）から選べます。選んだ方は次に開いた時も残ります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;global 設定と緊急停止&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;最下段の readme の右隣の global パッドで、全体の設定を開けます。tempo（BPM）と sync、キー、コードパッドの表記を設定できます。sync が ON の時、arp の rate は16分音符の倍数に、echo の time は拍の分割に寄ります。OFF の時は今まで通り自由な値です。マスターボリュームを止めたまま長押しすると、全ての音が止まります（フェーダーを動かしている間は長押しになりません）。膜をタップすると再開します。global の seed は shuffle のランダムの種です。lock すると同じ seed で shuffle 結果を再現でき、new で新しい seed になります。lock していない時は shuffle のたびに seed が進みます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;HD&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;ビジュアライザー右上の HD を押すと、画質が最大に固定されます。音の途切れを防ぐため、HD の時は球体の描画を1フレームおきにします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;コードパッド&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;コード名をタップすると編集できます。右上のゴミ箱でパッドを空にできます。同じコードのパッドが複数ある時は、最後に押したパッドが選ばれます。コード名の括弧内には、名前で表せていない構成音の度数だけを書きます（例：CM7 (13)）。名前で表せる部分が無い時は、全構成音を括弧に書きます。global 設定で表記を degree にすると、コードパッドは設定したキーに対するディグリーで表示されます（例：キー C で CM7 は IM7、Dm7 は IIm7、G7 は V7）。chord name に戻すと今までのコード名表記になります。&lt;/p&gt;&#x27;;;
+const _rd=document.createElement(&#x27;div&#x27;);_rd.id=&#x27;sh_read&#x27;;_rd.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;index&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;起動とモード／長押しの操作／丸ボタン／shuffle／store／compとlimiter／eq／export／tape／ソースの役割／arp／glass／vocoder／puck／global／airplay／HD／コードパッド&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glitch core / beat core / loop core&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;この版は、完全に独立したシステムでできています。pink の glitch core は今までの Glitch Garden そのもので、violet の beat core は kick／snare／hat／cymbal に特化した同じ構造のシステムです。cyan 系の loop core は、二つの core のサウンドパッドを素材にして、配置空間に波形を自由に置き、編集スペースで整えてループを組む場所です。画面上部の glitch／beat／loop パッドで切り替えます。ソース、エフェクト、マスター、puck とリンク、shuffle、store とサウンドパッド、コードパッド、プリセット、global 設定は、それぞれの core が別々に持ちます。切り替えても互いに干渉せず、隠れている側も鳴り続けます。プリセットや設定の保存先も分かれています。loop core は sync で両 core のサウンドパッドを取り込みます（元のパッドは壊れません）。画面上部の airplay、または各 core の airplay（glitch／beat は global の output、loop は space）で、3つの core の音をまとめて AirPlay 先へ送れます。公開版のページをスマホのホーム画面に追加すると、アプリのように全画面で開けます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;起動とモード&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;球体の膜をタップすると起動します。題字のパッドを押していない時は oneshot モード（タップした時だけ鳴ります）、押すと通常モード（自動で鳴り続けます）になります。球体は複数の指で同時に操作できます。指ごとに別の puck を動かしたり、puck を動かしながら別の指で球体をタップ／長押ししたりできます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;長押しの操作&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;対象&lt;/th&gt;&lt;th&gt;長押しすると&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;球体&lt;/td&gt;&lt;td&gt;音が鳴り続ける&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;store&lt;/td&gt;&lt;td&gt;一つ前に鳴らした音の群が、登録する対象になる（prev）&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;undo&lt;/td&gt;&lt;td&gt;取り消した変更をやり直す（redo）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;メニューの undo パッドを押すと、直前の変更（shuffle／プリセットの読み込み／音の登録／設定の変更／パッドの追加とON・OFF／puckの追加と削除／コードパッドの選択）を取り消せます。履歴の保存件数は undo パッドのギア（詳細）で 6／12／24／48 から選べます（初期値は 24）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;パラメータの丸ボタン&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;表示&lt;/th&gt;&lt;th&gt;意味&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;無し&lt;/td&gt;&lt;td&gt;shuffle されない&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;丸&lt;/td&gt;&lt;td&gt;shuffle される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;二重丸&lt;/td&gt;&lt;td&gt;puck にアサインされている（shuffle されない）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;タップするたびに「無し → 丸 → 二重丸」の順に変わります。二重丸から無しに戻すと、アサインが外れます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;shuffle の詳細設定&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;shuffle パッドの左下のギアから開く詳細設定で、ON にしたカテゴリだけが shuffle のたびに変わります。右下のギア（placement）では、shuffle で配置されるソースとエフェクトを一つずつ選べます。点いているものだけが配置され、選択は次に開いた時も残ります。全部外すと全てから選ばれます。点いているものが1種類だけの時は、shuffle してもその種類のままになります。カテゴリには replace（別のものに作り替える）と reroll（中身だけを振り直す）があります。assign はカテゴリではなく、構造が変わる shuffle の後にリンクを引き継ぐ（keep）か、指定した個数で作り直す（rebuild）かの設定です。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;カテゴリ&lt;/th&gt;&lt;th&gt;種類&lt;/th&gt;&lt;th&gt;shuffle で起きること&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;ソースが別の種類になり、音色も振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source fx／master fx&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;エフェクトが別の種類になる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;puck の挙動・speed・size が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source sound&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;音色だけが振り直される。source が ON の時は自動で含まれる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck position&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;puck の位置が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chord&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;登録済みのコードの中から選び直される&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;pads が manual の時は、シートのゴミ箱の左にある丸ボタンが付いたパッドだけが作り替えられます（puck の挙動・位置・assign のリンク、ソースの音色も含みます）。丸を外したパッドは固定され、個数は固定された数より小さくできません。assign の個数も、固定puckのリンク数より小さくできません。parameters が manual の時は、丸ボタンが付いたパラメータだけが shuffle されます。all の時は、丸ボタンに関係なく全てのパラメータが shuffle されます（puck にアサインされたパラメータは除きます）。丸ボタンの設定自体は変わらないので、manual に戻せば手動の設定がそのまま使えます。モジュールが作り替えられると、そのモジュールへのリンクは、同じパラメータがある時だけ残り、無い時は外れます。shuffle で変わったもの（作り替えられたモジュール、パラメータが振られたモジュール、puck、アサイン）は、OFF だったものも ON になります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;音の登録（store）&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;store を押してからサウンドパッドを押すと、今鳴っている音がそのパッドに入ります。oneshot の時は、球体をタップしてから約2.7秒後に自動で取り込まれます。store を長押しすると表示が prev になり、一つ前に鳴らした音の群が登録の対象になります。発音は、間隔が空くごとに一つの群として記録されます。直近の群の一つ前が prev で、登録ボタンを押した時の音ではありません。もう一度 store を押すと通常に戻ります。&lt;/p&gt;&lt;p class=&quot;rdp&quot;&gt;登録する時の音量の整え方は、store のギア（詳細）で選べます。ceiling は大きすぎる音だけを下げます。元の音量の関係はそのままです。loudness は登録した音どうしの音量感を揃えます。小さい音は持ち上がります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;comp と limiter&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;comp は普通のエフェクトです。limiter はマスターの一番最後に固定された安全装置で、大きな音が飛び出した時だけ抑えます。消せませんが、ON／OFF はできます。hardness で天井の固さを変えられます。0 に近いほど緩やかに丸め、1 に近いほど threshold の高さで硬く止めます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;eq&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;eq は普通のエフェクトです。low／mid／high の3バンドで、各バンドの gain（±15dB）と freq を調整できます。初期値は全部 0dB で、素通りします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;export の2種類&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;save 欄には書き出しボタンが2つあります。記号の下の横線の本数で見分けます。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;記号&lt;/th&gt;&lt;th&gt;書き出されるもの&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 4v11M8 11l4 4 4-4M5 19h14&quot;/&gt;&lt;/svg&gt; 横線1本&lt;/td&gt;&lt;td&gt;全プリセットとライブラリ、設定（placement／puck id／store の整え方／履歴件数／テンポ／キーとコード表記／seed）を .ggarden ファイルに書き出します。読み戻しは presets 欄の import file から行い、設定も戻ります。従来の JSON ファイルも読み込めます&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 3v9M8 8.5l4 4 4-4M5 16.5h14M5 20h14&quot;/&gt;&lt;/svg&gt; 横線2本&lt;/td&gt;&lt;td&gt;サウンドパッドの音を WAV の ZIP に書き出します。名前を入力しておくと、ZIP と中の WAV にその名前が付きます&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;サウンドパッドの音は、登録した波形がそのまま鳴ります。エフェクトはかかりません。書き出しも波形そのままです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;読み込んだファイル&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;tape ソースの load から読み込んだ音源は、ライブラリに入ります。tape の音色名をタップすると一覧から選べます。ファイル名の横の × で消せます。tape は選んだファイルをそのまま通して鳴らします。stock は内蔵のループです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;ソースの役割&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;glitch は短い音の粒を刻む中心のソースです。growl はコードのルートに固定された中低域のうなり、noise はコードの倍音に共鳴する短い息のような質感、perc は合成の打撃音、voice はコードトーン上で母音が移る声、sub は低域の重さを受け持ちます。glass はコードトーンの短い音、arp はコードトーンの細かいフレーズ、tape は読み込んだファイルの再生です。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;arp ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;arp はコードトーンを細かく演奏するソースです。球体をタップした時や自動発音のタイミングで演奏が始まり、一つのフレーズを演奏して終わります。length を最大にしてもフレーズは1秒に満たない長さです。rate が演奏の速さ、gate が一音の長さ、quantize が拍への揃い具合（最大で抜けなし・均等な間隔と強さになり、0に近いほどばらつきます）、pattern が音の選び方（0＝上がる、1＝下がる、2＝往復、3＝ランダム、4＝隣へ歩く）です。音色は all でフレーズごとにランダムに選ばれ、そのフレーズは同じ音色で演奏されます。pluck／ping／chip／glide／bell／pulse／soft を選ぶとその音色に固定されます。legato は音と音が滑らかにつながるレガート系、porta は soft にポルタメントを少し強くかけた音、glock は高音成分の強い鉄琴のような音です。arp を複数置いた場合は、それぞれ独立に鳴ります（単音化は arp ごとです）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glass ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;glass はコードトーンを基音とする短い音です。余韻は短く切れるので、decay のパラメータはありません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;vocoder&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;vocoder は重いエフェクトなので、最大2個までです。上限に達すると、追加一覧の vocoder ボタンが押された状態になり、shuffle でもそれ以上配置されません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;puck の挙動&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;puck のギアから開く設定で、挙動名の両側の矢印で動き方を切り替えられます。挙動名をタップすると一覧から選べます。auto を押すと、挙動・speed・size が振り直されます。speed と size は、ソースやエフェクトのパラメータと同じ形のフェーダーです。リンクのフェーダーは、上が base（揺れの中心）、下が amount（揺れ幅）です。puck 粒子を手で掴んでいる間は挙動の影響を受けず、指の位置にそのまま付きます。離すと挙動に戻ります。最下段の puck id で、puck の見分け方を number（番号）と color（色）から選べます。選んだ方は次に開いた時も残ります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;global 設定と緊急停止&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;最下段の readme の右隣の global パッドで、全体の設定を開けます。tempo（BPM）と sync、キー、コードパッドの表記を設定できます。sync が ON の時、arp の rate は16分音符の倍数に、echo の time は拍の分割に寄ります。OFF の時は今まで通り自由な値です。マスターボリュームを止めたまま長押しすると、全ての音が止まります（フェーダーを動かしている間は長押しになりません）。膜をタップすると再開します。global の seed は shuffle のランダムの種です。lock すると同じ seed で shuffle 結果を再現でき、new で新しい seed になります。lock していない時は shuffle のたびに seed が進みます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;airplay&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;global の output にある airplay を押すと、出力先を選ぶ画面が出ます。AirPlay 対応のスピーカーや Apple TV などを選ぶと、音がそちらから鳴ります。glitch／beat／loop の3つの core の音がまとめて送られるので、隠れている core の音も一緒に出ます。もう一度 airplay を押すと、端末本体の出力に戻ります。AirPlay では音が少し遅れて届くため、タップしてから鳴るまでの間隔が長く感じられます。store の録音や export には影響しません。対応していない環境で押しても何も起きず、今まで通り端末から鳴ります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;HD&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;ビジュアライザー右上の HD を押すと、画質が最大に固定されます。音の途切れを防ぐため、HD の時は球体の描画を1フレームおきにします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;コードパッド&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;コード名をタップすると編集できます。右上のゴミ箱でパッドを空にできます。同じコードのパッドが複数ある時は、最後に押したパッドが選ばれます。コード名の括弧内には、名前で表せていない構成音の度数だけを書きます（例：CM7 (13)）。名前で表せる部分が無い時は、全構成音を括弧に書きます。global 設定で表記を degree にすると、コードパッドは設定したキーに対するディグリーで表示されます（例：キー C で CM7 は IM7、Dm7 は IIm7、G7 は V7）。chord name に戻すと今までのコード名表記になります。&lt;/p&gt;&#x27;;;
 $(&#x27;sheet&#x27;).appendChild(_rd);
 const _rbp=document.createElement(&#x27;button&#x27;);_rbp.className=&#x27;pad ggbtn&#x27;;_rbp.textContent=&#x27;readme&#x27;;_rbp.style.cssText=&#x27;display:flex;align-items:center;justify-content:center;margin:18px auto 6px;padding-left:.1em&#x27;;_rbp.onclick=()=&gt;showSheet(&#x27;read&#x27;,&#x27;readme&#x27;,true);document.getElementById(&#x27;app&#x27;).appendChild(_rbp);
 const _pid=document.createElement(&#x27;div&#x27;);_pid.id=&#x27;sh_pid&#x27;;_pid.innerHTML=&#x27;&lt;div class=&quot;cr&quot; style=&quot;justify-content:center;gap:10px&quot;&gt;&lt;button class=&quot;chip&quot; data-pidm=&quot;number&quot;&gt;number&lt;/button&gt;&lt;button class=&quot;chip&quot; data-pidm=&quot;color&quot;&gt;color&lt;/button&gt;&lt;/div&gt;&#x27;;$(&#x27;sheet&#x27;).appendChild(_pid);
@@ -1173,8 +1185,39 @@ let SEED=(Math.random()*4294967296)&gt;&gt;&gt;0,SEEDLOCK=false;try{const _sl=lo
 function seedSave(){try{if(SEEDLOCK)localStorage.setItem(&#x27;gg-glitch-seedlock&#x27;,&#x27;&#x27;+SEED);else localStorage.removeItem(&#x27;gg-glitch-seedlock&#x27;)}catch(e){}}
 function seedRng(s){let a=s&gt;&gt;&gt;0;return()=&gt;{a=(a+0x6D2B79F5)&gt;&gt;&gt;0;let x=a;x=Math.imul(x^(x&gt;&gt;&gt;15),x|1);x^=x+Math.imul(x^(x&gt;&gt;&gt;7),x|61);return((x^(x&gt;&gt;&gt;14))&gt;&gt;&gt;0)/4294967296}}
 const _glb=document.createElement(&#x27;div&#x27;);_glb.id=&#x27;sh_global&#x27;;$(&#x27;sheet&#x27;).appendChild(_glb);
-function globalBuild(){_glb.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;tempo&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;BPM&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(TSYNC?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-tsync=&quot;1&quot;&gt;sync&lt;/button&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;-1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;span style=&quot;min-width:34px;text-align:center&quot;&gt;&#x27;+BPM+&#x27;&lt;/span&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 5v14M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;key&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&#x27;+NN.map((n,i)=&gt;&#x27;&lt;button class=&quot;chip&#x27;+(i===GKEY?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gkey=&quot;&#x27;+i+&#x27;&quot;&gt;&#x27;+n+&#x27;&lt;/button&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;chord pad&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;degree&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;degree&quot;&gt;degree&lt;/button&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;name&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;name&quot;&gt;chord name&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;seed&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;&#x27;+SEED+&#x27;&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(SEEDLOCK?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-seedlock=&quot;1&quot;&gt;lock&lt;/button&gt;&lt;button class=&quot;chip&quot; data-seednew=&quot;1&quot;&gt;new&lt;/button&gt;&lt;/div&gt;&#x27;}
-_glb.onclick=e=&gt;{const x=e.target.closest(&#x27;[data-bpm],[data-tsync],[data-gkey],[data-gnot],[data-seedlock],[data-seednew]&#x27;);if(!x)return;if(x.dataset.bpm){BPM=Math.max(60,Math.min(200,BPM+ +x.dataset.bpm));tempoSave()}else if(x.dataset.tsync){TSYNC=!TSYNC;tempoSave();RACK.forEach(m=&gt;{if(m.type==&#x27;echo&#x27;)mu(m)})}else if(x.dataset.gkey!=null){GKEY=+x.dataset.gkey;gSave();chord()}else if(x.dataset.gnot){GNOT=x.dataset.gnot;gSave();chord()}else if(x.dataset.seedlock){SEEDLOCK=!SEEDLOCK;seedSave()}else if(x.dataset.seednew){SEED=(Math.random()*4294967296)&gt;&gt;&gt;0;seedSave()}globalBuild()};
+function globalBuild(){_glb.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;tempo&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;BPM&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(TSYNC?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-tsync=&quot;1&quot;&gt;sync&lt;/button&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;-1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;span style=&quot;min-width:34px;text-align:center&quot;&gt;&#x27;+BPM+&#x27;&lt;/span&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 5v14M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;key&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&#x27;+NN.map((n,i)=&gt;&#x27;&lt;button class=&quot;chip&#x27;+(i===GKEY?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gkey=&quot;&#x27;+i+&#x27;&quot;&gt;&#x27;+n+&#x27;&lt;/button&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;chord pad&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;degree&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;degree&quot;&gt;degree&lt;/button&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;name&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;name&quot;&gt;chord name&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;seed&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;&#x27;+SEED+&#x27;&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(SEEDLOCK?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-seedlock=&quot;1&quot;&gt;lock&lt;/button&gt;&lt;button class=&quot;chip&quot; data-seednew=&quot;1&quot;&gt;new&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;output&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&lt;button class=&quot;chip&#x27;+(AP.on?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-airplay=&quot;1&quot;&gt;airplay&lt;/button&gt;&lt;/div&gt;&#x27;}
+_glb.onclick=e=&gt;{const x=e.target.closest(&#x27;[data-bpm],[data-tsync],[data-gkey],[data-gnot],[data-seedlock],[data-seednew],[data-airplay]&#x27;);if(!x)return;if(x.dataset.bpm){BPM=Math.max(60,Math.min(200,BPM+ +x.dataset.bpm));tempoSave()}else if(x.dataset.tsync){TSYNC=!TSYNC;tempoSave();RACK.forEach(m=&gt;{if(m.type==&#x27;echo&#x27;)mu(m)})}else if(x.dataset.gkey!=null){GKEY=+x.dataset.gkey;gSave();chord()}else if(x.dataset.gnot){GNOT=x.dataset.gnot;gSave();chord()}else if(x.dataset.seedlock){SEEDLOCK=!SEEDLOCK;seedSave()}else if(x.dataset.seednew){SEED=(Math.random()*4294967296)&gt;&gt;&gt;0;seedSave()}else if(x.dataset.airplay){apToggle()}globalBuild()};
+/* ---------- airplay output ----------
+   iOS Safari has no API to pick a Web Audio destination, so the final
+   node (A.end, after the limiter) is rerouted through a
+   MediaStreamDestination into an &lt;audio&gt; element and the system
+   playback-target picker chooses the AirPlay device. The recorder tap
+   (store) and analyser hang off A.end separately, so they are
+   unaffected. Unsupported environments keep direct output.
+   Inside the dual wrapper the chip asks the parent to route all three
+   cores through one element, so hidden cores follow too. */
+const AP={on:false,el:null,dest:null};
+function apSupported(el){return !!(el&amp;&amp;(el.webkitShowPlaybackTargetPicker||(el.remote&amp;&amp;el.remote.prompt)))}
+function apRoute(){if(!A||!A.c.createMediaStreamDestination)return false;if(AP.dest)return true;
+ AP.dest=A.c.createMediaStreamDestination();A.end.connect(AP.dest);
+ try{A.end.disconnect(A.c.destination)}catch(e){}return true}
+function apUnroute(){if(!AP.dest||!A)return;try{A.end.disconnect(AP.dest)}catch(e){}
+ AP.dest=null;try{A.end.connect(A.c.destination)}catch(e){}}
+function apToggle(){if(window.parent!==window){try{parent.postMessage({type:&#x27;gg-glitch-airplay&#x27;},&#x27;*&#x27;)}catch(e){}return}
+ if(AP.on){AP.on=false;apUnroute();if(AP.el){try{AP.el.pause()}catch(e){}AP.el.srcObject=null}return}
+ if(!A)ensure();if(!A||!A.c.createMediaStreamDestination)return;
+ const el=document.createElement(&#x27;audio&#x27;);el.setAttribute(&#x27;x-webkit-airplay&#x27;,&#x27;allow&#x27;);
+ if(!apSupported(el))return; /* unsupported: keep direct output */
+ AP.el=el;if(!apRoute())return;el.srcObject=AP.dest.stream;
+ try{const p=el.play();if(p&amp;&amp;p.catch)p.catch(()=&gt;{})}catch(e){}
+ AP.on=true;
+ try{if(el.webkitShowPlaybackTargetPicker)el.webkitShowPlaybackTargetPicker();
+ else el.remote.prompt().catch(()=&gt;{})}catch(e){}}
+addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;gg-glitch-airplay-state&#x27;){AP.on=!!e.data.on;
+ if(_glb.querySelector(&#x27;[data-airplay]&#x27;))globalBuild()}});
+const _ensure0=ensure;ensure=function(){_ensure0();
+ try{parent.postMessage({type:&#x27;gg-glitch-audio-ready&#x27;},&#x27;*&#x27;)}catch(e){}};
+window.__ggOut=()=&gt;A?{c:A.c,node:A.end}:null;
 const _glp=document.createElement(&#x27;button&#x27;);_glp.className=&#x27;pad ggbtn&#x27;;_glp.textContent=&#x27;global&#x27;;_glp.style.cssText=&#x27;display:flex;align-items:center;justify-content:center;padding-left:.1em&#x27;;
 _glp.onclick=()=&gt;{showSheet(&#x27;global&#x27;,&#x27;global&#x27;,true);globalBuild()};
 try{chord()}catch(e){}
@@ -1243,7 +1286,7 @@ $(&#x27;rnd&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class
 const _rgb=$(&#x27;rnd&#x27;).querySelector(&#x27;.gb:not(.gb2)&#x27;);_rgb.addEventListener(&#x27;pointerdown&#x27;,e=&gt;e.stopPropagation());_rgb.onclick=e=&gt;{e.stopPropagation();showSheet(&#x27;tgt&#x27;,&#x27;shuffle&#x27;,true)};
 $(&#x27;undo&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class=&quot;gb&quot; role=&quot;button&quot; aria-label=&quot;undo settings&quot;&gt;&#x27;+GEAR+&#x27;&lt;/span&gt;&#x27;);const _ugb=$(&#x27;undo&#x27;).querySelector(&#x27;.gb&#x27;);_ugb.addEventListener(&#x27;pointerdown&#x27;,e=&gt;e.stopPropagation());_ugb.onclick=e=&gt;{e.stopPropagation();showSheet(&#x27;undo&#x27;,&#x27;undo&#x27;,true)};
 $(&#x27;sh_mot&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{const p=curPuck();if(!p)return;const pb=e.target.closest(&#x27;[data-pb]&#x27;);if(pb){const i=PATHS.indexOf(p.path);p.path=PATHS[(i+ +pb.dataset.pb+PATHS.length)%PATHS.length];pkUpd();motBuild();return}if(e.target.closest(&#x27;[data-pauto]&#x27;)){p.path=PATHS[Math.floor(Math.random()*PATHS.length)];p.speed=.1+Math.random()*2.9;p.rad=.02+Math.random()*.28;pkUpd();motBuild();return}if(e.target.closest(&#x27;[data-pbn]&#x27;)){const old=$(&#x27;pathlist&#x27;);if(old){old.remove();return}const L=document.createElement(&#x27;div&#x27;);L.className=&#x27;chips&#x27;;L.id=&#x27;pathlist&#x27;;L.innerHTML=PATHS.map(n=&gt;`&lt;button class=&quot;chip${n==p.path?&#x27; act&#x27;:&#x27;&#x27;}&quot; data-p=&quot;${n}&quot;&gt;${n}&lt;/button&gt;`).join(&#x27;&#x27;);e.target.closest(&#x27;.cr&#x27;).after(L)}});
-const _lp0=loadPreset;loadPreset=async n=&gt;{checkpoint(&#x27;preset&#x27;);let _pv=99;try{const _pp=await idb(&#x27;get&#x27;,n);if(_pp){if(_pp.v!=null)_pv=_pp.v;const _mp={filter:&#x27;autofilter&#x27;,shift:&#x27;pitchshift&#x27;,ring:&#x27;ringmod&#x27;,drone:&#x27;arp&#x27;};let _mc=false;(_pp.rack||[]).forEach(x=&gt;{if(_mp[x.t]){x.t=_mp[x.t];_mc=true}});if(_pv&lt;15){try{await window._libP}catch(e){}(_pp.rack||[]).forEach(x=&gt;{if(_srcMig(x))_mc=true})}if(_pv&lt;16){const _cv=(n2,olo,ohi,nlo,nhi)=&gt;{const real=olo*Math.pow(ohi/olo,Math.max(0,Math.min(1,n2)));return Math.max(0,Math.min(1,Math.log(Math.max(nlo,Math.min(nhi,real))/nlo)/Math.log(nhi/nlo)))};(_pp.rack||[]).forEach(x=&gt;{if(x.t==&#x27;arp&#x27;&amp;&amp;x.p){if(x.p.len!=null)x.p.len=_cv(x.p.len,.3,4,.05,.5);if(x.p.rate!=null)x.p.rate=_cv(x.p.rate,2,32,6,48)}});_pp.v=16;_mc=true}if(_mc)await idb(&#x27;put&#x27;,n,_pp)}}catch(e){}await _lp0(n);TG=defTG();clampCnt();prevLast=null;prevTarget=false;storeLbl();postLoadFixups(_pv)};
+const _lp0=loadPreset;loadPreset=async n=&gt;{checkpoint(&#x27;preset&#x27;);let _pv=99;try{const _pp=await idb(&#x27;get&#x27;,n);if(_pp){if(_pp.v!=null)_pv=_pp.v;const _mp={filter:&#x27;autofilter&#x27;,shift:&#x27;pitchshift&#x27;,ring:&#x27;ringmod&#x27;,drone:&#x27;arp&#x27;};let _mc=false;(_pp.rack||[]).forEach(x=&gt;{if(_mp[x.t]){x.t=_mp[x.t];_mc=true}});if(_pv&lt;15){try{await window._libP}catch(e){}(_pp.rack||[]).forEach(x=&gt;{if(_srcMig(x))_mc=true})}if(_pv&lt;16){const _cv=(n2,olo,ohi,nlo,nhi)=&gt;{const real=olo*Math.pow(ohi/olo,Math.max(0,Math.min(1,n2)));return Math.max(0,Math.min(1,Math.log(Math.max(nlo,Math.min(nhi,real))/nlo)/Math.log(nhi/nlo)))};(_pp.rack||[]).forEach(x=&gt;{if(x.t==&#x27;arp&#x27;&amp;&amp;x.p){if(x.p.len!=null)x.p.len=_cv(x.p.len,.3,4,.05,.5);if(x.p.rate!=null)x.p.rate=_cv(x.p.rate,2,32,6,48)}});_pp.v=16;_mc=true}if(_mc)await idb(&#x27;put&#x27;,n,_pp)}}catch(e){}await _lp0(n);TG=defTG();clampCnt();prevLast=null;grpCur=null;prevTarget=false;storeLbl();postLoadFixups(_pv)};
 const _prEl=document.querySelector(&#x27;.pr&#x27;);const prSync=()=&gt;{_prEl.style.display=($(&#x27;plist&#x27;).hidden&amp;&amp;$(&#x27;sform&#x27;).hidden)?&#x27;none&#x27;:&#x27;&#x27;};new MutationObserver(prSync).observe($(&#x27;plist&#x27;),{attributes:true,attributeFilter:[&#x27;hidden&#x27;]});new MutationObserver(prSync).observe($(&#x27;sform&#x27;),{attributes:true,attributeFilter:[&#x27;hidden&#x27;]});prSync();
 const _shEl=$(&#x27;sheet&#x27;);const _syncSh=()=&gt;{document.body.style.paddingBottom=_shEl.hidden?&#x27;&#x27;:(_shEl.offsetHeight+18)+&#x27;px&#x27;};
 new MutationObserver(_syncSh).observe(_shEl,{attributes:true,childList:true,subtree:true});addEventListener(&#x27;resize&#x27;,_syncSh);
@@ -1275,7 +1318,7 @@ $(&#x27;start&#x27;).onclick=()=&gt;{shotMode=!shotMode;$(&#x27;start&#x27;).cla
 $(&#x27;start&#x27;).setAttribute(&#x27;aria-label&#x27;,&#x27;oneshot&#x27;);
 setInterval(()=&gt;{const now=performance.now();
 $(&#x27;start&#x27;).classList.toggle(&#x27;act&#x27;,!shotMode);
-$(&#x27;store&#x27;).classList.toggle(&#x27;on&#x27;,prevTarget?(shotMode?!!prevLast:armed):(armed&amp;&amp;!!last&amp;&amp;!shotPend));
+$(&#x27;store&#x27;).classList.toggle(&#x27;on&#x27;,prevTarget?!!prevLast:(armed&amp;&amp;!!last&amp;&amp;!shotPend));
 $(&#x27;undo&#x27;).classList.toggle(&#x27;on&#x27;,HIST.length&gt;0||REDO.length&gt;0);
 $(&#x27;rnd&#x27;).classList.toggle(&#x27;on&#x27;,TG.pm==&#x27;all&#x27;||Object.values(TG.cat).some(v=&gt;v));
 [...$(&#x27;sp&#x27;).children].forEach(p=&gt;{let v=0;const S=p._flS;if(S&amp;&amp;p._flU&gt;now){const idx=Math.floor((now-p._flT0)/1000*S.sr);let a=0;for(let k=Math.max(0,idx-1024);k&lt;Math.min(S.l.length,idx+1024);k+=8){const x=Math.abs(S.l[k]),y=Math.abs(S.r[k]);if(x&gt;a)a=x;if(y&gt;a)a=y}v=Math.min(1,a*1.2)}else if(S)p._flS=null;p.style.setProperty(&#x27;--fl&#x27;,v.toFixed(2))});
@@ -1290,7 +1333,9 @@ function snapState(){return{g:{...GS.p},gr:{...GS.r},rack:RACK.map(m=&gt;({id:m.
 function restoreState(s){Object.keys(s.g).forEach(k=&gt;{GS.p[k]=s.g[k]});GS.r={...s.gr};RACK.forEach(m=&gt;disposeMod(m));RACK.length=0;const idMap={};const news=s.rack.map(x=&gt;{const m=newMod(x.t);m.on=x.on;Object.keys(x.p).forEach(k=&gt;{m.p[k]=x.p[k]});m.r={...x.r};m.pre=x.pre||0;m.det=x.det;m.sf=x.sf!==false;idMap[x.id]=m;return m});news.forEach((m,i)=&gt;{const x=s.rack[i];m.tr=(x.tr===&#x27;master&#x27;||x.tr==null)?x.tr:(idMap[x.tr]?idMap[x.tr].id:&#x27;master&#x27;);RACK.push(m);if(A)build(m)});PUCKS.length=0;s.pucks.forEach(p=&gt;PUCKS.push({...p}));SEL=-1;LINKS.length=0;s.links.forEach(l=&gt;{const o=l.gs?GS:RACK[l.oi];if(!o||!o.sp||!o.sp[l.id])return;LINKS.push({o,id:l.id,s:o.sp[l.id],pk:PUCKS[l.pi],ch:l.ch,amt:l.amt,inv:l.inv,base:l.base,off:l.off})});setCur(s.cur);if(s.sp)s.sp.forEach((x,ix)=&gt;{SP[ix]=x||null;thumb(ix)});chord();wire();render();renderPucks();lkSync();syncAll();apply()}
 let _rfT=0;function rndFlash(txt){const l=$(&#x27;rnd&#x27;).querySelector(&#x27;.rn&#x27;);if(!l)return;const tk=++_rfT;l.textContent=txt;setTimeout(()=&gt;{if(tk===_rfT)l.textContent=&#x27;shuffle&#x27;},900)}
 
-function grabPrev(){if(!A)return null;const g=grab(9.5),_bm=blkMax(g);if(_bm.bm.length&lt;16||_bm.peak&lt;.003)return null;const _es=evStarts(_bm.bm,Math.max(.004,_bm.peak*.02),Math.floor(.25*g.sr/128));if(_es.length&lt;2)return null;const end=_es[_es.length-1]*128;if(end&lt;128*8)return null;return trim({sr:g.sr,l:g.l.slice(0,end),r:g.r.slice(0,end)})}
+var grpCur=null;const GRP_GAP=.4;
+function grpFinalize(endMk){if(!grpCur||!A)return;const sr=A.c.sampleRate,N=A.rl.length;let dist=(endMk-grpCur.mk+N)%N;let mk=grpCur.mk;const cap=Math.floor(2.9*sr);if(dist&gt;cap){mk=(endMk-cap+N)%N;dist=cap}prevLast=dist&gt;sr*.05?trim(grabFrom(mk,dist/sr),1):null}
+function grpMark(){if(!A||!run)return;const now=A.c.currentTime,mk=A.rp;if(!grpCur){grpCur={mk,t:now};return}if(now-grpCur.t&gt;GRP_GAP){grpFinalize(mk);grpCur={mk,t:now}}else grpCur.t=now}
 function storeLbl(){const l=$(&#x27;store&#x27;).querySelector(&#x27;.rn&#x27;);if(l)l.textContent=prevTarget?&#x27;prev&#x27;:&#x27;store&#x27;}
 $(&#x27;store&#x27;).addEventListener(&#x27;pointerdown&#x27;,()=&gt;{suppressStore=false;_stT=setTimeout(()=&gt;{suppressStore=true;prevTarget=true;armed=true;$(&#x27;store&#x27;).classList.add(&#x27;act&#x27;);storeLbl()},550)});
 [&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;,&#x27;pointerleave&#x27;].forEach(ev=&gt;$(&#x27;store&#x27;).addEventListener(ev,()=&gt;clearTimeout(_stT)));
@@ -1352,6 +1397,8 @@ function applyPidm(){document.body.classList.toggle(&#x27;pidnum&#x27;,PIDM==&#x
 applyPidm();
 (function(){const _rp=_rbp.parentElement;if(_rp&amp;&amp;_rrow.parentElement!==_rp){_rp.insertBefore(_rrow,_rbp);_rrow.insertBefore(_rbp,_glp)}})();
 function puckColorL(i,a){const c=puckPalette()[i%8];return &#x27;rgba(&#x27;+c.map(v=&gt;Math.round((v*.45+.55)*255)).join(&#x27;,&#x27;)+&#x27;,&#x27;+a+&#x27;)&#x27;}
+/* prev store: record played groups (see grpMark) */
+for(const k in VOICE){const _gv=VOICE[k];VOICE[k]=(m,kp)=&gt;{grpMark();_gv(m,kp)}}
 
 
 
@@ -2148,7 +2195,7 @@ for(let i=0;i&lt;n;i++){let v=k;if(i&lt;fi)v*=.5-.5*Math.cos(Math.PI*i/fi);if(i&
 return{sr:g.sr,l,r}}
 function thumb(i){const cv=$(&#x27;sp&#x27;).children[i].querySelector(&#x27;canvas&#x27;),x=cv.getContext(&#x27;2d&#x27;),s=SP[i];x.clearRect(0,0,cv.width,cv.height);if(!s)return;const n=s.l.length,W2=cv.width;x.fillStyle=&#x27;#9a9a95&#x27;;
 for(let k=0;k&lt;W2;k+=2){let m=0;for(let j=Math.floor(k*n/W2);j&lt;Math.floor((k+2)*n/W2);j+=8)m=Math.max(m,Math.abs(s.l[j]),Math.abs(s.r[j]));const h=Math.max(1,m*cv.height);x.fillRect(k,(cv.height-h)/2,1.4,h)}}
-function storeSound(i){if(!A)return;const d=prevTarget?(shotMode?prevLast:grabPrev()):(shotMode&amp;&amp;last&amp;&amp;!shotPend)?last:(shotMode&amp;&amp;shotPend)?trim(grabFrom(shotMk,Math.max(.3,Math.min(2.6,A.c.currentTime-shotT0))),1):trim(grab(4));if(prevTarget){prevTarget=false;storeLbl()}armed=false;$(&#x27;store&#x27;).classList.remove(&#x27;act&#x27;);if(!d)return;SP[i]=d;curSnd=d;thumb(i);chord()}
+function storeSound(i){if(!A)return;const d=prevTarget?prevLast:(shotMode&amp;&amp;last&amp;&amp;!shotPend)?last:(shotMode&amp;&amp;shotPend)?trim(grabFrom(shotMk,Math.max(.3,Math.min(2.6,A.c.currentTime-shotT0))),1):trim(grab(4));if(prevTarget){prevTarget=false;storeLbl()}armed=false;$(&#x27;store&#x27;).classList.remove(&#x27;act&#x27;);if(!d)return;SP[i]=d;curSnd=d;thumb(i);chord()}
 function soundPad(i){const s=SP[i];if(!s||!A||!run)return;const _pe=$(&#x27;sp&#x27;).children[i];if(_pe){_pe._flT0=performance.now();_pe._flU=_pe._flT0+(s.l.length/s.sr)*1000;_pe._flS=s}const b=A.c.createBuffer(2,s.l.length,s.sr);b.copyToChannel(s.l,0);b.copyToChannel(s.r,1);const n=A.c.createBufferSource();n.buffer=b;n.connect(A.padG);n.start();curSnd=s;gpulse=Math.min(.7,gpulse+.4)}
 
 /* ---------- voices ---------- */
@@ -2243,7 +2290,7 @@ const VOICE={kick:kickVoice,snare:snareVoice,hat:hatVoice,cymbal:cymbalVoice};
 for(const k in VOICE){const f=VOICE[k];VOICE[k]=(m,kp)=&gt;{m.fl=performance.now();f(m,kp)}}
 let _layerG=1;function fire(kp=0,at=0){if(!A||!run)return;const gs=RACK.filter(m=&gt;isGen(m)&amp;&amp;m.on&amp;&amp;m.w);if(!gs.length)return;_layerG=1/Math.sqrt(gs.length);_fireAt=at;gs.forEach(m=&gt;VOICE[m.type](m,0));_fireAt=0}
 const burst=(n,kp)=&gt;{fire(0)};
-let shotMk=0,shotPend=0,shotT0=0;function shot(){if(!A||!run)return;shotMk=A.rp;shotPend=1;shotT0=A.c.currentTime;burst(6,Math.random()-.5);gpulse=.5;clearTimeout(lt);lt=setTimeout(()=&gt;{prevLast=last;last=trim(grabFrom(shotMk,2.6),1);shotPend=0;if(last)curSnd=last},2700)}
+let shotMk=0,shotPend=0,shotT0=0;function shot(){if(!A||!run)return;shotMk=A.rp;shotPend=1;shotT0=A.c.currentTime;burst(6,Math.random()-.5);gpulse=.5;clearTimeout(lt);lt=setTimeout(()=&gt;{last=trim(grabFrom(shotMk,2.6),1);shotPend=0;if(last)curSnd=last},2700)}
 let _beatNext=0;setInterval(()=&gt;{if(!A||!run||shotMode||A.c.state!=&#x27;running&#x27;){_beatNext=0;return}const iv=120/Math.max(60,Math.min(200,BPM||120)),now=A.c.currentTime;if(!_beatNext||_beatNext&lt;now-.25)_beatNext=now+.02;while(_beatNext&lt;now+.12){fire(0,_beatNext);_beatNext+=iv}},25);
 
 /* ---------- input ---------- */
@@ -2527,7 +2574,7 @@ ICON.eq=&#x27;&lt;path d=&quot;M6 4v16M12 4v16M18 4v16&quot;/&gt;&lt;circle cx=&
 TY.eq=[&#x27;eq&#x27;,[[&#x27;lg&#x27;,&#x27;low&#x27;,-15,15,0],[&#x27;lf&#x27;,&#x27;low freq&#x27;,40,400,120,1],[&#x27;mg&#x27;,&#x27;mid&#x27;,-15,15,0],[&#x27;mf&#x27;,&#x27;mid freq&#x27;,200,6000,1000,1],[&#x27;hg&#x27;,&#x27;high&#x27;,-15,15,0],[&#x27;hf&#x27;,&#x27;high freq&#x27;,2000,16000,8000,1]],(c,G,O,S,F)=&gt;{const i=G(),o=G(),lo=F(&#x27;lowshelf&#x27;),md=F(&#x27;peaking&#x27;),hi=F(&#x27;highshelf&#x27;);md.Q.value=.9;i.connect(lo);lo.connect(md);md.connect(hi);hi.connect(o);return{i,o,u:v=&gt;{S(lo.gain,v(&#x27;lg&#x27;));S(lo.frequency,v(&#x27;lf&#x27;));S(md.gain,v(&#x27;mg&#x27;));S(md.frequency,v(&#x27;mf&#x27;));S(hi.gain,v(&#x27;hg&#x27;));S(hi.frequency,v(&#x27;hf&#x27;))}}}];function _srcMig(x){const pre=x.pre||0,LO=window.LIBOFF||{glitch:0,growl:0,glass:0,noise:0};if(x.t==&#x27;glitch&#x27;){if(pre&gt;=13){x.t=&#x27;tape&#x27;;x.pre=1+(LO.glitch||0)+(pre-13);return 1}if(pre==8||pre==9){x.pre=0;return 1}if(pre&gt;9){x.pre=pre-2;return 1}}else if(x.t==&#x27;growl&#x27;){if(pre&gt;=7){x.t=&#x27;tape&#x27;;x.pre=1+(LO.growl||0)+(pre-7);return 1}if(pre==2){x.t=&#x27;voice&#x27;;x.pre=0;const p0=x.p||{};x.p={lvl:p0.lvl,dens:p0.dens};return 1}if(pre==3){x.t=&#x27;sub&#x27;;x.pre=0;const p0=x.p||{};x.p={lvl:p0.lvl,dens:p0.dens};return 1}if(pre&gt;3){x.pre=pre-2;return 1}}else if(x.t==&#x27;glass&#x27;){if(pre&gt;=6){x.t=&#x27;tape&#x27;;x.pre=1+(LO.glass||0)+(pre-6);return 1}}else if(x.t==&#x27;noise&#x27;){if(pre&gt;=8){x.t=&#x27;tape&#x27;;x.pre=1+(LO.noise||0)+(pre-8);return 1}}return 0}
 const _om0=openMod;openMod=m=&gt;{checkpoint(&#x27;mod&#x27;,m&amp;&amp;m.id);_om0(m);if(m&amp;&amp;isGen(m)&amp;&amp;m.type!=&#x27;tape&#x27;){const _lb=document.querySelector(&#x27;#sh_mod [data-b=&quot;load&quot;]&#x27;);if(_lb)_lb.remove()}if(m&amp;&amp;m.type==&#x27;limiter&#x27;)document.querySelectorAll(&#x27;#sh_mod .tri&#x27;).forEach(b=&gt;b.style.display=&#x27;none&#x27;)};
 const _render0=render;render=function(){_render0();const mr=document.querySelector(&#x27;.rr[data-tr=&quot;master&quot;]&#x27;);if(!mr)return;const lp=[...mr.querySelectorAll(&#x27;.rp&#x27;)].find(q=&gt;q._m&amp;&amp;q._m.type==&#x27;limiter&#x27;);if(lp)mr.appendChild(lp)};
-const _rd=document.createElement(&#x27;div&#x27;);_rd.id=&#x27;sh_read&#x27;;_rd.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;index&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;起動とモード／長押しの操作／丸ボタン／shuffle／store／compとlimiter／eq／export／tape／ソースの役割／arp／glass／vocoder／puck／global／HD／コードパッド&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glitch core / beat core / loop core&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;この版は、完全に独立したシステムでできています。pink の glitch core は今までの Glitch Garden そのもので、violet の beat core は kick／snare／hat／cymbal に特化した同じ構造のシステムです。cyan 系の loop core は、二つの core のサウンドパッドを素材にして、配置空間に波形を自由に置き、編集スペースで整えてループを組む場所です。画面上部の glitch／beat／loop パッドで切り替えます。ソース、エフェクト、マスター、puck とリンク、shuffle、store とサウンドパッド、コードパッド、プリセット、global 設定は、それぞれの core が別々に持ちます。切り替えても互いに干渉せず、隠れている側も鳴り続けます。プリセットや設定の保存先も分かれています。loop core は sync pads で両 core のサウンドパッドを取り込みます（元のパッドは壊れません）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;起動とモード&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;球体の膜をタップすると起動します。題字のパッドを押していない時は oneshot モード（タップした時だけ鳴ります）、押すと通常モード（自動で鳴り続けます）になります。球体は複数の指で同時に操作できます。指ごとに別の puck を動かしたり、puck を動かしながら別の指で球体をタップ／長押ししたりできます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;長押しの操作&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;対象&lt;/th&gt;&lt;th&gt;長押しすると&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;球体&lt;/td&gt;&lt;td&gt;音が鳴り続ける&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;store&lt;/td&gt;&lt;td&gt;一つ前に鳴らした音が、登録する対象になる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;undo&lt;/td&gt;&lt;td&gt;取り消した変更をやり直す（redo）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;メニューの undo パッドを押すと、直前の変更（shuffle／プリセットの読み込み／音の登録／設定の変更／パッドの追加とON・OFF／puckの追加と削除／コードパッドの選択）を取り消せます。履歴の保存件数は undo パッドのギア（詳細）で 6／12／24／48 から選べます（初期値は 24）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;パラメータの丸ボタン&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;表示&lt;/th&gt;&lt;th&gt;意味&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;無し&lt;/td&gt;&lt;td&gt;shuffle されない&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;丸&lt;/td&gt;&lt;td&gt;shuffle される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;二重丸&lt;/td&gt;&lt;td&gt;puck にアサインされている（shuffle されない）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;タップするたびに「無し → 丸 → 二重丸」の順に変わります。二重丸から無しに戻すと、アサインが外れます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;shuffle の詳細設定&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;shuffle パッドの左下のギアから開く詳細設定で、ON にしたカテゴリだけが shuffle のたびに変わります。右下のギア（placement）では、shuffle で配置されるソースとエフェクトを一つずつ選べます。点いているものだけが配置され、選択は次に開いた時も残ります。全部外すと全てから選ばれます。点いているものが1種類だけの時は、shuffle してもその種類のままになります。カテゴリには replace（別のものに作り替える）と reroll（中身だけを振り直す）があります。assign はカテゴリではなく、構造が変わる shuffle の後にリンクを引き継ぐ（keep）か、指定した個数で作り直す（rebuild）かの設定です。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;カテゴリ&lt;/th&gt;&lt;th&gt;種類&lt;/th&gt;&lt;th&gt;shuffle で起きること&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;ソースが別の種類になり、音色も振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source fx／master fx&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;エフェクトが別の種類になる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;puck の挙動・speed・size が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source sound&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;音色だけが振り直される。source が ON の時は自動で含まれる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck position&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;puck の位置が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chord&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;登録済みのコードの中から選び直される&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;pads が manual の時は、シートのゴミ箱の左にある丸ボタンが付いたパッドだけが作り替えられます（puck の挙動・位置・assign のリンク、ソースの音色も含みます）。丸を外したパッドは固定され、個数は固定された数より小さくできません。assign の個数も、固定puckのリンク数より小さくできません。parameters が manual の時は、丸ボタンが付いたパラメータだけが shuffle されます。all の時は、丸ボタンに関係なく全てのパラメータが shuffle されます（puck にアサインされたパラメータは除きます）。丸ボタンの設定自体は変わらないので、manual に戻せば手動の設定がそのまま使えます。モジュールが作り替えられると、そのモジュールへのリンクは、同じパラメータがある時だけ残り、無い時は外れます。shuffle で変わったもの（作り替えられたモジュール、パラメータが振られたモジュール、puck、アサイン）は、OFF だったものも ON になります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;音の登録（store）&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;store を押してからサウンドパッドを押すと、今鳴っている音がそのパッドに入ります。oneshot の時は、球体をタップしてから約2.7秒後に自動で取り込まれます。&lt;/p&gt;&lt;p class=&quot;rdp&quot;&gt;登録する時の音量の整え方は、store のギア（詳細）で選べます。ceiling は大きすぎる音だけを下げます。元の音量の関係はそのままです。loudness は登録した音どうしの音量感を揃えます。小さい音は持ち上がります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;comp と limiter&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;comp は普通のエフェクトです。limiter はマスターの一番最後に固定された安全装置で、大きな音が飛び出した時だけ抑えます。消せませんが、ON／OFF はできます。hardness で天井の固さを変えられます。0 に近いほど緩やかに丸め、1 に近いほど threshold の高さで硬く止めます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;eq&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;eq は普通のエフェクトです。low／mid／high の3バンドで、各バンドの gain（±15dB）と freq を調整できます。初期値は全部 0dB で、素通りします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;export の2種類&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;save 欄には書き出しボタンが2つあります。記号の下の横線の本数で見分けます。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;記号&lt;/th&gt;&lt;th&gt;書き出されるもの&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 4v11M8 11l4 4 4-4M5 19h14&quot;/&gt;&lt;/svg&gt; 横線1本&lt;/td&gt;&lt;td&gt;全プリセットとライブラリ、設定（placement／puck id／store の整え方／履歴件数／テンポ／キーとコード表記／seed）を .ggarden ファイルに書き出します。読み戻しは presets 欄の import file から行い、設定も戻ります。従来の JSON ファイルも読み込めます&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 3v9M8 8.5l4 4 4-4M5 16.5h14M5 20h14&quot;/&gt;&lt;/svg&gt; 横線2本&lt;/td&gt;&lt;td&gt;サウンドパッドの音を WAV の ZIP に書き出します。名前を入力しておくと、ZIP と中の WAV にその名前が付きます&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;サウンドパッドの音は、登録した波形がそのまま鳴ります。エフェクトはかかりません。書き出しも波形そのままです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;読み込んだファイル&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;tape ソースの load から読み込んだ音源は、ライブラリに入ります。tape の音色名をタップすると一覧から選べます。ファイル名の横の × で消せます。tape は選んだファイルをそのまま通して鳴らします。stock は内蔵のループです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;beat core のソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;beat core のソースは kick／snare／hat／cymbal の4系統だけです。hat はクローズハイハットなどの短いシンバル、cymbal はオープンハイハットやクラッシュシンバルなどの長いシンバルです。どれも複数のレイヤーの合成で、フェーダーでレイヤーの混ざり方を変えられます。kick は body（ピッチが落ちる低音）／sub／tone（ノック）／click、snare は noise／body／clap（繰り返し）／click／layer（空気と殻の層。spit 系の音色では細かい粒も重なります）、hat と cymbal はどちらも noise の洗い／metal の金属音の集まり／layer（もう一つの金属の層）で、hat は短く、cymbal は長く伸びます。音色には electronica／hyperflip／dnb／dubstep／future bass／acoustic などの性格が用意されています。snare には clap／snap／click／rim も含まれます。音色は kick 26種／snare 30種／hat 27種／cymbal 27種あり、生っぽいものからメタリックなものまで入っています。エフェクトには beat 向けに、歪み系（drive／fuzz／fold／clip／rectify／crush）とダイナミクス系（transient／glue／expand／punch）が加わっています。beat core には density が無く、球体をタップすると ON のソースが全て同時に鳴ってレイヤーになります。題字のパッドを押した通常モードでは、global の BPM に合わせた二分音符（2拍ごと）で全て同時に鳴り続けます（BPM を変えると次の発音から追従します）。音色を変えた時や auto の時もレイヤー全体で確認できます。レイヤーを重ねても音量が過大にならないよう、重なった数に応じて各レイヤーの音量が自然に下がります。狙って音を作れます。auto は音色を順番に送ります。他のエフェクト、puck、shuffle、store は glitch core と同じ仕組みです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;arp ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;arp はコードトーンを細かく演奏するソースです。球体をタップした時や自動発音のタイミングで演奏が始まり、一つのフレーズを演奏して終わります。length を最大にしてもフレーズは1秒に満たない長さです。rate が演奏の速さ、gate が一音の長さ、quantize が拍への揃い具合（最大で抜けなし・均等な間隔と強さになり、0に近いほどばらつきます）、pattern が音の選び方（0＝上がる、1＝下がる、2＝往復、3＝ランダム、4＝隣へ歩く）です。音色は all でフレーズごとにランダムに選ばれ、そのフレーズは同じ音色で演奏されます。pluck／ping／chip／glide／bell／pulse／soft を選ぶとその音色に固定されます。legato は音と音が滑らかにつながるレガート系、porta は soft にポルタメントを少し強くかけた音、glock は高音成分の強い鉄琴のような音です。arp を複数置いた場合は、それぞれ独立に鳴ります（単音化は arp ごとです）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glass ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;glass はコードトーンを基音とする短い音です。余韻は短く切れるので、decay のパラメータはありません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;vocoder&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;vocoder は重いエフェクトなので、最大2個までです。上限に達すると、追加一覧の vocoder ボタンが押された状態になり、shuffle でもそれ以上配置されません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;puck の挙動&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;puck のギアから開く設定で、挙動名の両側の矢印で動き方を切り替えられます。挙動名をタップすると一覧から選べます。auto を押すと、挙動・speed・size が振り直されます。speed と size は、ソースやエフェクトのパラメータと同じ形のフェーダーです。リンクのフェーダーは、上が base（揺れの中心）、下が amount（揺れ幅）です。puck 粒子を手で掴んでいる間は挙動の影響を受けず、指の位置にそのまま付きます。離すと挙動に戻ります。最下段の puck id で、puck の見分け方を number（番号）と color（色）から選べます。選んだ方は次に開いた時も残ります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;global 設定と緊急停止&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;最下段の readme の右隣の global パッドで、全体の設定を開けます。tempo（BPM）と sync、キー、コードパッドの表記を設定できます。sync が ON の時、arp の rate は16分音符の倍数に、echo の time は拍の分割に寄ります。OFF の時は今まで通り自由な値です。マスターボリュームを止めたまま長押しすると、全ての音が止まります（フェーダーを動かしている間は長押しになりません）。膜をタップすると再開します。global の seed は shuffle のランダムの種です。lock すると同じ seed で shuffle 結果を再現でき、new で新しい seed になります。lock していない時は shuffle のたびに seed が進みます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;HD&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;ビジュアライザー右上の HD を押すと、画質が最大に固定されます。音の途切れを防ぐため、HD の時は球体の描画を1フレームおきにします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;コードパッド&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;コード名をタップすると編集できます。右上のゴミ箱でパッドを空にできます。同じコードのパッドが複数ある時は、最後に押したパッドが選ばれます。コード名の括弧内には、名前で表せていない構成音の度数だけを書きます（例：CM7 (13)）。名前で表せる部分が無い時は、全構成音を括弧に書きます。global 設定で表記を degree にすると、コードパッドは設定したキーに対するディグリーで表示されます（例：キー C で CM7 は IM7、Dm7 は IIm7、G7 は V7）。chord name に戻すと今までのコード名表記になります。&lt;/p&gt;&#x27;;;
+const _rd=document.createElement(&#x27;div&#x27;);_rd.id=&#x27;sh_read&#x27;;_rd.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;index&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;起動とモード／長押しの操作／丸ボタン／shuffle／store／compとlimiter／eq／export／tape／ソースの役割／arp／glass／vocoder／puck／global／airplay／HD／コードパッド&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glitch core / beat core / loop core&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;この版は、完全に独立したシステムでできています。pink の glitch core は今までの Glitch Garden そのもので、violet の beat core は kick／snare／hat／cymbal に特化した同じ構造のシステムです。cyan 系の loop core は、二つの core のサウンドパッドを素材にして、配置空間に波形を自由に置き、編集スペースで整えてループを組む場所です。画面上部の glitch／beat／loop パッドで切り替えます。ソース、エフェクト、マスター、puck とリンク、shuffle、store とサウンドパッド、コードパッド、プリセット、global 設定は、それぞれの core が別々に持ちます。切り替えても互いに干渉せず、隠れている側も鳴り続けます。プリセットや設定の保存先も分かれています。loop core は sync で両 core のサウンドパッドを取り込みます（元のパッドは壊れません）。画面上部の airplay、または各 core の airplay（glitch／beat は global の output、loop は space）で、3つの core の音をまとめて AirPlay 先へ送れます。公開版のページをスマホのホーム画面に追加すると、アプリのように全画面で開けます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;起動とモード&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;球体の膜をタップすると起動します。題字のパッドを押していない時は oneshot モード（タップした時だけ鳴ります）、押すと通常モード（自動で鳴り続けます）になります。球体は複数の指で同時に操作できます。指ごとに別の puck を動かしたり、puck を動かしながら別の指で球体をタップ／長押ししたりできます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;長押しの操作&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;対象&lt;/th&gt;&lt;th&gt;長押しすると&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;球体&lt;/td&gt;&lt;td&gt;音が鳴り続ける&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;store&lt;/td&gt;&lt;td&gt;一つ前に鳴らした音の群が、登録する対象になる（prev）&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;undo&lt;/td&gt;&lt;td&gt;取り消した変更をやり直す（redo）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;メニューの undo パッドを押すと、直前の変更（shuffle／プリセットの読み込み／音の登録／設定の変更／パッドの追加とON・OFF／puckの追加と削除／コードパッドの選択）を取り消せます。履歴の保存件数は undo パッドのギア（詳細）で 6／12／24／48 から選べます（初期値は 24）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;パラメータの丸ボタン&lt;/div&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;表示&lt;/th&gt;&lt;th&gt;意味&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;無し&lt;/td&gt;&lt;td&gt;shuffle されない&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;丸&lt;/td&gt;&lt;td&gt;shuffle される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;二重丸&lt;/td&gt;&lt;td&gt;puck にアサインされている（shuffle されない）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;タップするたびに「無し → 丸 → 二重丸」の順に変わります。二重丸から無しに戻すと、アサインが外れます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;shuffle の詳細設定&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;shuffle パッドの左下のギアから開く詳細設定で、ON にしたカテゴリだけが shuffle のたびに変わります。右下のギア（placement）では、shuffle で配置されるソースとエフェクトを一つずつ選べます。点いているものだけが配置され、選択は次に開いた時も残ります。全部外すと全てから選ばれます。点いているものが1種類だけの時は、shuffle してもその種類のままになります。カテゴリには replace（別のものに作り替える）と reroll（中身だけを振り直す）があります。assign はカテゴリではなく、構造が変わる shuffle の後にリンクを引き継ぐ（keep）か、指定した個数で作り直す（rebuild）かの設定です。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;カテゴリ&lt;/th&gt;&lt;th&gt;種類&lt;/th&gt;&lt;th&gt;shuffle で起きること&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;ソースが別の種類になり、音色も振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source fx／master fx&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;エフェクトが別の種類になる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck&lt;/td&gt;&lt;td&gt;replace&lt;/td&gt;&lt;td&gt;puck の挙動・speed・size が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;source sound&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;音色だけが振り直される。source が ON の時は自動で含まれる&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;puck position&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;puck の位置が振り直される&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chord&lt;/td&gt;&lt;td&gt;reroll&lt;/td&gt;&lt;td&gt;登録済みのコードの中から選び直される&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;pads が manual の時は、シートのゴミ箱の左にある丸ボタンが付いたパッドだけが作り替えられます（puck の挙動・位置・assign のリンク、ソースの音色も含みます）。丸を外したパッドは固定され、個数は固定された数より小さくできません。assign の個数も、固定puckのリンク数より小さくできません。parameters が manual の時は、丸ボタンが付いたパラメータだけが shuffle されます。all の時は、丸ボタンに関係なく全てのパラメータが shuffle されます（puck にアサインされたパラメータは除きます）。丸ボタンの設定自体は変わらないので、manual に戻せば手動の設定がそのまま使えます。モジュールが作り替えられると、そのモジュールへのリンクは、同じパラメータがある時だけ残り、無い時は外れます。shuffle で変わったもの（作り替えられたモジュール、パラメータが振られたモジュール、puck、アサイン）は、OFF だったものも ON になります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;音の登録（store）&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;store を押してからサウンドパッドを押すと、今鳴っている音がそのパッドに入ります。oneshot の時は、球体をタップしてから約2.7秒後に自動で取り込まれます。store を長押しすると表示が prev になり、一つ前に鳴らした音の群が登録の対象になります。発音は、間隔が空くごとに一つの群として記録されます。直近の群の一つ前が prev で、登録ボタンを押した時の音ではありません。もう一度 store を押すと通常に戻ります。&lt;/p&gt;&lt;p class=&quot;rdp&quot;&gt;登録する時の音量の整え方は、store のギア（詳細）で選べます。ceiling は大きすぎる音だけを下げます。元の音量の関係はそのままです。loudness は登録した音どうしの音量感を揃えます。小さい音は持ち上がります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;comp と limiter&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;comp は普通のエフェクトです。limiter はマスターの一番最後に固定された安全装置で、大きな音が飛び出した時だけ抑えます。消せませんが、ON／OFF はできます。hardness で天井の固さを変えられます。0 に近いほど緩やかに丸め、1 に近いほど threshold の高さで硬く止めます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;eq&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;eq は普通のエフェクトです。low／mid／high の3バンドで、各バンドの gain（±15dB）と freq を調整できます。初期値は全部 0dB で、素通りします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;export の2種類&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;save 欄には書き出しボタンが2つあります。記号の下の横線の本数で見分けます。&lt;/p&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;記号&lt;/th&gt;&lt;th&gt;書き出されるもの&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 4v11M8 11l4 4 4-4M5 19h14&quot;/&gt;&lt;/svg&gt; 横線1本&lt;/td&gt;&lt;td&gt;全プリセットとライブラリ、設定（placement／puck id／store の整え方／履歴件数／テンポ／キーとコード表記／seed）を .ggarden ファイルに書き出します。読み戻しは presets 欄の import file から行い、設定も戻ります。従来の JSON ファイルも読み込めます&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;18&quot; height=&quot;18&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;vertical-align:-4px&quot;&gt;&lt;path d=&quot;M12 3v9M8 8.5l4 4 4-4M5 16.5h14M5 20h14&quot;/&gt;&lt;/svg&gt; 横線2本&lt;/td&gt;&lt;td&gt;サウンドパッドの音を WAV の ZIP に書き出します。名前を入力しておくと、ZIP と中の WAV にその名前が付きます&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p class=&quot;rdp&quot;&gt;サウンドパッドの音は、登録した波形がそのまま鳴ります。エフェクトはかかりません。書き出しも波形そのままです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;読み込んだファイル&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;tape ソースの load から読み込んだ音源は、ライブラリに入ります。tape の音色名をタップすると一覧から選べます。ファイル名の横の × で消せます。tape は選んだファイルをそのまま通して鳴らします。stock は内蔵のループです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;beat core のソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;beat core のソースは kick／snare／hat／cymbal の4系統だけです。hat はクローズハイハットなどの短いシンバル、cymbal はオープンハイハットやクラッシュシンバルなどの長いシンバルです。どれも複数のレイヤーの合成で、フェーダーでレイヤーの混ざり方を変えられます。kick は body（ピッチが落ちる低音）／sub／tone（ノック）／click、snare は noise／body／clap（繰り返し）／click／layer（空気と殻の層。spit 系の音色では細かい粒も重なります）、hat と cymbal はどちらも noise の洗い／metal の金属音の集まり／layer（もう一つの金属の層）で、hat は短く、cymbal は長く伸びます。音色には electronica／hyperflip／dnb／dubstep／future bass／acoustic などの性格が用意されています。snare には clap／snap／click／rim も含まれます。音色は kick 26種／snare 30種／hat 27種／cymbal 27種あり、生っぽいものからメタリックなものまで入っています。エフェクトには beat 向けに、歪み系（drive／fuzz／fold／clip／rectify／crush）とダイナミクス系（transient／glue／expand／punch）が加わっています。beat core には density が無く、球体をタップすると ON のソースが全て同時に鳴ってレイヤーになります。題字のパッドを押した通常モードでは、global の BPM に合わせた二分音符（2拍ごと）で全て同時に鳴り続けます（BPM を変えると次の発音から追従します）。音色を変えた時や auto の時もレイヤー全体で確認できます。レイヤーを重ねても音量が過大にならないよう、重なった数に応じて各レイヤーの音量が自然に下がります。狙って音を作れます。auto は音色を順番に送ります。他のエフェクト、puck、shuffle、store は glitch core と同じ仕組みです。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;arp ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;arp はコードトーンを細かく演奏するソースです。球体をタップした時や自動発音のタイミングで演奏が始まり、一つのフレーズを演奏して終わります。length を最大にしてもフレーズは1秒に満たない長さです。rate が演奏の速さ、gate が一音の長さ、quantize が拍への揃い具合（最大で抜けなし・均等な間隔と強さになり、0に近いほどばらつきます）、pattern が音の選び方（0＝上がる、1＝下がる、2＝往復、3＝ランダム、4＝隣へ歩く）です。音色は all でフレーズごとにランダムに選ばれ、そのフレーズは同じ音色で演奏されます。pluck／ping／chip／glide／bell／pulse／soft を選ぶとその音色に固定されます。legato は音と音が滑らかにつながるレガート系、porta は soft にポルタメントを少し強くかけた音、glock は高音成分の強い鉄琴のような音です。arp を複数置いた場合は、それぞれ独立に鳴ります（単音化は arp ごとです）。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;glass ソース&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;glass はコードトーンを基音とする短い音です。余韻は短く切れるので、decay のパラメータはありません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;vocoder&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;vocoder は重いエフェクトなので、最大2個までです。上限に達すると、追加一覧の vocoder ボタンが押された状態になり、shuffle でもそれ以上配置されません。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;puck の挙動&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;puck のギアから開く設定で、挙動名の両側の矢印で動き方を切り替えられます。挙動名をタップすると一覧から選べます。auto を押すと、挙動・speed・size が振り直されます。speed と size は、ソースやエフェクトのパラメータと同じ形のフェーダーです。リンクのフェーダーは、上が base（揺れの中心）、下が amount（揺れ幅）です。puck 粒子を手で掴んでいる間は挙動の影響を受けず、指の位置にそのまま付きます。離すと挙動に戻ります。最下段の puck id で、puck の見分け方を number（番号）と color（色）から選べます。選んだ方は次に開いた時も残ります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;global 設定と緊急停止&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;最下段の readme の右隣の global パッドで、全体の設定を開けます。tempo（BPM）と sync、キー、コードパッドの表記を設定できます。sync が ON の時、arp の rate は16分音符の倍数に、echo の time は拍の分割に寄ります。OFF の時は今まで通り自由な値です。マスターボリュームを止めたまま長押しすると、全ての音が止まります（フェーダーを動かしている間は長押しになりません）。膜をタップすると再開します。global の seed は shuffle のランダムの種です。lock すると同じ seed で shuffle 結果を再現でき、new で新しい seed になります。lock していない時は shuffle のたびに seed が進みます。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;airplay&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;global の output にある airplay を押すと、出力先を選ぶ画面が出ます。AirPlay 対応のスピーカーや Apple TV などを選ぶと、音がそちらから鳴ります。glitch／beat／loop の3つの core の音がまとめて送られるので、隠れている core の音も一緒に出ます。もう一度 airplay を押すと、端末本体の出力に戻ります。AirPlay では音が少し遅れて届くため、タップしてから鳴るまでの間隔が長く感じられます。store の録音や export には影響しません。対応していない環境で押しても何も起きず、今まで通り端末から鳴ります。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;HD&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;ビジュアライザー右上の HD を押すと、画質が最大に固定されます。音の途切れを防ぐため、HD の時は球体の描画を1フレームおきにします。&lt;/p&gt;&lt;div class=&quot;asgh&quot;&gt;コードパッド&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;コード名をタップすると編集できます。右上のゴミ箱でパッドを空にできます。同じコードのパッドが複数ある時は、最後に押したパッドが選ばれます。コード名の括弧内には、名前で表せていない構成音の度数だけを書きます（例：CM7 (13)）。名前で表せる部分が無い時は、全構成音を括弧に書きます。global 設定で表記を degree にすると、コードパッドは設定したキーに対するディグリーで表示されます（例：キー C で CM7 は IM7、Dm7 は IIm7、G7 は V7）。chord name に戻すと今までのコード名表記になります。&lt;/p&gt;&#x27;;;
 $(&#x27;sheet&#x27;).appendChild(_rd);
 const _rbp=document.createElement(&#x27;button&#x27;);_rbp.className=&#x27;pad ggbtn&#x27;;_rbp.textContent=&#x27;readme&#x27;;_rbp.style.cssText=&#x27;display:flex;align-items:center;justify-content:center;margin:18px auto 6px;padding-left:.1em&#x27;;_rbp.onclick=()=&gt;showSheet(&#x27;read&#x27;,&#x27;readme&#x27;,true);document.getElementById(&#x27;app&#x27;).appendChild(_rbp);
 const _pid=document.createElement(&#x27;div&#x27;);_pid.id=&#x27;sh_pid&#x27;;_pid.innerHTML=&#x27;&lt;div class=&quot;cr&quot; style=&quot;justify-content:center;gap:10px&quot;&gt;&lt;button class=&quot;chip&quot; data-pidm=&quot;number&quot;&gt;number&lt;/button&gt;&lt;button class=&quot;chip&quot; data-pidm=&quot;color&quot;&gt;color&lt;/button&gt;&lt;/div&gt;&#x27;;$(&#x27;sheet&#x27;).appendChild(_pid);
@@ -2544,8 +2591,39 @@ let SEED=(Math.random()*4294967296)&gt;&gt;&gt;0,SEEDLOCK=false;try{const _sl=lo
 function seedSave(){try{if(SEEDLOCK)localStorage.setItem(&#x27;gg-beat-seedlock&#x27;,&#x27;&#x27;+SEED);else localStorage.removeItem(&#x27;gg-beat-seedlock&#x27;)}catch(e){}}
 function seedRng(s){let a=s&gt;&gt;&gt;0;return()=&gt;{a=(a+0x6D2B79F5)&gt;&gt;&gt;0;let x=a;x=Math.imul(x^(x&gt;&gt;&gt;15),x|1);x^=x+Math.imul(x^(x&gt;&gt;&gt;7),x|61);return((x^(x&gt;&gt;&gt;14))&gt;&gt;&gt;0)/4294967296}}
 const _glb=document.createElement(&#x27;div&#x27;);_glb.id=&#x27;sh_global&#x27;;$(&#x27;sheet&#x27;).appendChild(_glb);
-function globalBuild(){_glb.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;tempo&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;BPM&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(TSYNC?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-tsync=&quot;1&quot;&gt;sync&lt;/button&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;-1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;span style=&quot;min-width:34px;text-align:center&quot;&gt;&#x27;+BPM+&#x27;&lt;/span&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 5v14M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;key&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&#x27;+NN.map((n,i)=&gt;&#x27;&lt;button class=&quot;chip&#x27;+(i===GKEY?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gkey=&quot;&#x27;+i+&#x27;&quot;&gt;&#x27;+n+&#x27;&lt;/button&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;chord pad&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;degree&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;degree&quot;&gt;degree&lt;/button&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;name&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;name&quot;&gt;chord name&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;seed&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;&#x27;+SEED+&#x27;&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(SEEDLOCK?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-seedlock=&quot;1&quot;&gt;lock&lt;/button&gt;&lt;button class=&quot;chip&quot; data-seednew=&quot;1&quot;&gt;new&lt;/button&gt;&lt;/div&gt;&#x27;}
-_glb.onclick=e=&gt;{const x=e.target.closest(&#x27;[data-bpm],[data-tsync],[data-gkey],[data-gnot],[data-seedlock],[data-seednew]&#x27;);if(!x)return;if(x.dataset.bpm){BPM=Math.max(60,Math.min(200,BPM+ +x.dataset.bpm));tempoSave()}else if(x.dataset.tsync){TSYNC=!TSYNC;tempoSave();RACK.forEach(m=&gt;{if(m.type==&#x27;echo&#x27;)mu(m)})}else if(x.dataset.gkey!=null){GKEY=+x.dataset.gkey;gSave();chord()}else if(x.dataset.gnot){GNOT=x.dataset.gnot;gSave();chord()}else if(x.dataset.seedlock){SEEDLOCK=!SEEDLOCK;seedSave()}else if(x.dataset.seednew){SEED=(Math.random()*4294967296)&gt;&gt;&gt;0;seedSave()}globalBuild()};
+function globalBuild(){_glb.innerHTML=&#x27;&lt;div class=&quot;asgh&quot;&gt;tempo&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;BPM&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(TSYNC?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-tsync=&quot;1&quot;&gt;sync&lt;/button&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;-1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;span style=&quot;min-width:34px;text-align:center&quot;&gt;&#x27;+BPM+&#x27;&lt;/span&gt;&lt;button class=&quot;ib&quot; data-bpm=&quot;1&quot;&gt;&lt;svg class=&quot;ic&quot; style=&quot;width:14px;height:14px&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 5v14M5 12h14&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;key&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&#x27;+NN.map((n,i)=&gt;&#x27;&lt;button class=&quot;chip&#x27;+(i===GKEY?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gkey=&quot;&#x27;+i+&#x27;&quot;&gt;&#x27;+n+&#x27;&lt;/button&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;chord pad&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;degree&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;degree&quot;&gt;degree&lt;/button&gt;&lt;button class=&quot;chip&#x27;+(GNOT==&#x27;name&#x27;?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-gnot=&quot;name&quot;&gt;chord name&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;seed&lt;/div&gt;&lt;div class=&quot;cr&quot;&gt;&lt;span&gt;&#x27;+SEED+&#x27;&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button class=&quot;chip&#x27;+(SEEDLOCK?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-seedlock=&quot;1&quot;&gt;lock&lt;/button&gt;&lt;button class=&quot;chip&quot; data-seednew=&quot;1&quot;&gt;new&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;asgh&quot;&gt;output&lt;/div&gt;&lt;div class=&quot;chips&quot;&gt;&lt;button class=&quot;chip&#x27;+(AP.on?&#x27; act&#x27;:&#x27;&#x27;)+&#x27;&quot; data-airplay=&quot;1&quot;&gt;airplay&lt;/button&gt;&lt;/div&gt;&#x27;}
+_glb.onclick=e=&gt;{const x=e.target.closest(&#x27;[data-bpm],[data-tsync],[data-gkey],[data-gnot],[data-seedlock],[data-seednew],[data-airplay]&#x27;);if(!x)return;if(x.dataset.bpm){BPM=Math.max(60,Math.min(200,BPM+ +x.dataset.bpm));tempoSave()}else if(x.dataset.tsync){TSYNC=!TSYNC;tempoSave();RACK.forEach(m=&gt;{if(m.type==&#x27;echo&#x27;)mu(m)})}else if(x.dataset.gkey!=null){GKEY=+x.dataset.gkey;gSave();chord()}else if(x.dataset.gnot){GNOT=x.dataset.gnot;gSave();chord()}else if(x.dataset.seedlock){SEEDLOCK=!SEEDLOCK;seedSave()}else if(x.dataset.seednew){SEED=(Math.random()*4294967296)&gt;&gt;&gt;0;seedSave()}else if(x.dataset.airplay){apToggle()}globalBuild()};
+/* ---------- airplay output ----------
+   iOS Safari has no API to pick a Web Audio destination, so the final
+   node (A.end, after the limiter) is rerouted through a
+   MediaStreamDestination into an &lt;audio&gt; element and the system
+   playback-target picker chooses the AirPlay device. The recorder tap
+   (store) and analyser hang off A.end separately, so they are
+   unaffected. Unsupported environments keep direct output.
+   Inside the dual wrapper the chip asks the parent to route all three
+   cores through one element, so hidden cores follow too. */
+const AP={on:false,el:null,dest:null};
+function apSupported(el){return !!(el&amp;&amp;(el.webkitShowPlaybackTargetPicker||(el.remote&amp;&amp;el.remote.prompt)))}
+function apRoute(){if(!A||!A.c.createMediaStreamDestination)return false;if(AP.dest)return true;
+ AP.dest=A.c.createMediaStreamDestination();A.end.connect(AP.dest);
+ try{A.end.disconnect(A.c.destination)}catch(e){}return true}
+function apUnroute(){if(!AP.dest||!A)return;try{A.end.disconnect(AP.dest)}catch(e){}
+ AP.dest=null;try{A.end.connect(A.c.destination)}catch(e){}}
+function apToggle(){if(window.parent!==window){try{parent.postMessage({type:&#x27;gg-beat-airplay&#x27;},&#x27;*&#x27;)}catch(e){}return}
+ if(AP.on){AP.on=false;apUnroute();if(AP.el){try{AP.el.pause()}catch(e){}AP.el.srcObject=null}return}
+ if(!A)ensure();if(!A||!A.c.createMediaStreamDestination)return;
+ const el=document.createElement(&#x27;audio&#x27;);el.setAttribute(&#x27;x-webkit-airplay&#x27;,&#x27;allow&#x27;);
+ if(!apSupported(el))return; /* unsupported: keep direct output */
+ AP.el=el;if(!apRoute())return;el.srcObject=AP.dest.stream;
+ try{const p=el.play();if(p&amp;&amp;p.catch)p.catch(()=&gt;{})}catch(e){}
+ AP.on=true;
+ try{if(el.webkitShowPlaybackTargetPicker)el.webkitShowPlaybackTargetPicker();
+ else el.remote.prompt().catch(()=&gt;{})}catch(e){}}
+addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;gg-beat-airplay-state&#x27;){AP.on=!!e.data.on;
+ if(_glb.querySelector(&#x27;[data-airplay]&#x27;))globalBuild()}});
+const _ensure0=ensure;ensure=function(){_ensure0();
+ try{parent.postMessage({type:&#x27;gg-beat-audio-ready&#x27;},&#x27;*&#x27;)}catch(e){}};
+window.__ggOut=()=&gt;A?{c:A.c,node:A.end}:null;
 const _glp=document.createElement(&#x27;button&#x27;);_glp.className=&#x27;pad ggbtn&#x27;;_glp.textContent=&#x27;global&#x27;;_glp.style.cssText=&#x27;display:flex;align-items:center;justify-content:center;padding-left:.1em&#x27;;
 _glp.onclick=()=&gt;{showSheet(&#x27;global&#x27;,&#x27;global&#x27;,true);globalBuild()};
 try{chord()}catch(e){}
@@ -2614,7 +2692,7 @@ $(&#x27;rnd&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class
 const _rgb=$(&#x27;rnd&#x27;).querySelector(&#x27;.gb:not(.gb2)&#x27;);_rgb.addEventListener(&#x27;pointerdown&#x27;,e=&gt;e.stopPropagation());_rgb.onclick=e=&gt;{e.stopPropagation();showSheet(&#x27;tgt&#x27;,&#x27;shuffle&#x27;,true)};
 $(&#x27;undo&#x27;).insertAdjacentHTML(&#x27;beforeend&#x27;,&#x27;&lt;span class=&quot;gb&quot; role=&quot;button&quot; aria-label=&quot;undo settings&quot;&gt;&#x27;+GEAR+&#x27;&lt;/span&gt;&#x27;);const _ugb=$(&#x27;undo&#x27;).querySelector(&#x27;.gb&#x27;);_ugb.addEventListener(&#x27;pointerdown&#x27;,e=&gt;e.stopPropagation());_ugb.onclick=e=&gt;{e.stopPropagation();showSheet(&#x27;undo&#x27;,&#x27;undo&#x27;,true)};
 $(&#x27;sh_mot&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{const p=curPuck();if(!p)return;const pb=e.target.closest(&#x27;[data-pb]&#x27;);if(pb){const i=PATHS.indexOf(p.path);p.path=PATHS[(i+ +pb.dataset.pb+PATHS.length)%PATHS.length];pkUpd();motBuild();return}if(e.target.closest(&#x27;[data-pauto]&#x27;)){p.path=PATHS[Math.floor(Math.random()*PATHS.length)];p.speed=.1+Math.random()*2.9;p.rad=.02+Math.random()*.28;pkUpd();motBuild();return}if(e.target.closest(&#x27;[data-pbn]&#x27;)){const old=$(&#x27;pathlist&#x27;);if(old){old.remove();return}const L=document.createElement(&#x27;div&#x27;);L.className=&#x27;chips&#x27;;L.id=&#x27;pathlist&#x27;;L.innerHTML=PATHS.map(n=&gt;`&lt;button class=&quot;chip${n==p.path?&#x27; act&#x27;:&#x27;&#x27;}&quot; data-p=&quot;${n}&quot;&gt;${n}&lt;/button&gt;`).join(&#x27;&#x27;);e.target.closest(&#x27;.cr&#x27;).after(L)}});
-const _lp0=loadPreset;loadPreset=async n=&gt;{checkpoint(&#x27;preset&#x27;);let _pv=99;try{const _pp=await idb(&#x27;get&#x27;,n);if(_pp){if(_pp.v!=null)_pv=_pp.v;const _mp={filter:&#x27;autofilter&#x27;,shift:&#x27;pitchshift&#x27;,ring:&#x27;ringmod&#x27;,drone:&#x27;arp&#x27;};let _mc=false;if(_pv&lt;17){(_pp.rack||[]).forEach(x=&gt;{if(x.t==&#x27;cymbal&#x27;){const q=CMIG[x.pre||0];if(q){x.t=q[0];x.pre=q[1];_mc=true}}});_pp.v=17;_mc=true}(_pp.rack||[]).forEach(x=&gt;{if(_mp[x.t]){x.t=_mp[x.t];_mc=true}});if(_pv&lt;15){try{await window._libP}catch(e){}(_pp.rack||[]).forEach(x=&gt;{if(_srcMig(x))_mc=true})}if(_pv&lt;16){const _cv=(n2,olo,ohi,nlo,nhi)=&gt;{const real=olo*Math.pow(ohi/olo,Math.max(0,Math.min(1,n2)));return Math.max(0,Math.min(1,Math.log(Math.max(nlo,Math.min(nhi,real))/nlo)/Math.log(nhi/nlo)))};(_pp.rack||[]).forEach(x=&gt;{if(x.t==&#x27;arp&#x27;&amp;&amp;x.p){if(x.p.len!=null)x.p.len=_cv(x.p.len,.3,4,.05,.5);if(x.p.rate!=null)x.p.rate=_cv(x.p.rate,2,32,6,48)}});_pp.v=17;_mc=true}if(_mc)await idb(&#x27;put&#x27;,n,_pp)}}catch(e){}await _lp0(n);TG=defTG();clampCnt();prevLast=null;prevTarget=false;storeLbl();postLoadFixups(_pv)};
+const _lp0=loadPreset;loadPreset=async n=&gt;{checkpoint(&#x27;preset&#x27;);let _pv=99;try{const _pp=await idb(&#x27;get&#x27;,n);if(_pp){if(_pp.v!=null)_pv=_pp.v;const _mp={filter:&#x27;autofilter&#x27;,shift:&#x27;pitchshift&#x27;,ring:&#x27;ringmod&#x27;,drone:&#x27;arp&#x27;};let _mc=false;if(_pv&lt;17){(_pp.rack||[]).forEach(x=&gt;{if(x.t==&#x27;cymbal&#x27;){const q=CMIG[x.pre||0];if(q){x.t=q[0];x.pre=q[1];_mc=true}}});_pp.v=17;_mc=true}(_pp.rack||[]).forEach(x=&gt;{if(_mp[x.t]){x.t=_mp[x.t];_mc=true}});if(_pv&lt;15){try{await window._libP}catch(e){}(_pp.rack||[]).forEach(x=&gt;{if(_srcMig(x))_mc=true})}if(_pv&lt;16){const _cv=(n2,olo,ohi,nlo,nhi)=&gt;{const real=olo*Math.pow(ohi/olo,Math.max(0,Math.min(1,n2)));return Math.max(0,Math.min(1,Math.log(Math.max(nlo,Math.min(nhi,real))/nlo)/Math.log(nhi/nlo)))};(_pp.rack||[]).forEach(x=&gt;{if(x.t==&#x27;arp&#x27;&amp;&amp;x.p){if(x.p.len!=null)x.p.len=_cv(x.p.len,.3,4,.05,.5);if(x.p.rate!=null)x.p.rate=_cv(x.p.rate,2,32,6,48)}});_pp.v=17;_mc=true}if(_mc)await idb(&#x27;put&#x27;,n,_pp)}}catch(e){}await _lp0(n);TG=defTG();clampCnt();prevLast=null;grpCur=null;prevTarget=false;storeLbl();postLoadFixups(_pv)};
 const _prEl=document.querySelector(&#x27;.pr&#x27;);const prSync=()=&gt;{_prEl.style.display=($(&#x27;plist&#x27;).hidden&amp;&amp;$(&#x27;sform&#x27;).hidden)?&#x27;none&#x27;:&#x27;&#x27;};new MutationObserver(prSync).observe($(&#x27;plist&#x27;),{attributes:true,attributeFilter:[&#x27;hidden&#x27;]});new MutationObserver(prSync).observe($(&#x27;sform&#x27;),{attributes:true,attributeFilter:[&#x27;hidden&#x27;]});prSync();
 const _shEl=$(&#x27;sheet&#x27;);const _syncSh=()=&gt;{document.body.style.paddingBottom=_shEl.hidden?&#x27;&#x27;:(_shEl.offsetHeight+18)+&#x27;px&#x27;};
 new MutationObserver(_syncSh).observe(_shEl,{attributes:true,childList:true,subtree:true});addEventListener(&#x27;resize&#x27;,_syncSh);
@@ -2646,7 +2724,7 @@ $(&#x27;start&#x27;).onclick=()=&gt;{shotMode=!shotMode;$(&#x27;start&#x27;).cla
 $(&#x27;start&#x27;).setAttribute(&#x27;aria-label&#x27;,&#x27;oneshot&#x27;);
 setInterval(()=&gt;{const now=performance.now();
 $(&#x27;start&#x27;).classList.toggle(&#x27;act&#x27;,!shotMode);
-$(&#x27;store&#x27;).classList.toggle(&#x27;on&#x27;,prevTarget?(shotMode?!!prevLast:armed):(armed&amp;&amp;!!last&amp;&amp;!shotPend));
+$(&#x27;store&#x27;).classList.toggle(&#x27;on&#x27;,prevTarget?!!prevLast:(armed&amp;&amp;!!last&amp;&amp;!shotPend));
 $(&#x27;undo&#x27;).classList.toggle(&#x27;on&#x27;,HIST.length&gt;0||REDO.length&gt;0);
 $(&#x27;rnd&#x27;).classList.toggle(&#x27;on&#x27;,TG.pm==&#x27;all&#x27;||Object.values(TG.cat).some(v=&gt;v));
 [...$(&#x27;sp&#x27;).children].forEach(p=&gt;{let v=0;const S=p._flS;if(S&amp;&amp;p._flU&gt;now){const idx=Math.floor((now-p._flT0)/1000*S.sr);let a=0;for(let k=Math.max(0,idx-1024);k&lt;Math.min(S.l.length,idx+1024);k+=8){const x=Math.abs(S.l[k]),y=Math.abs(S.r[k]);if(x&gt;a)a=x;if(y&gt;a)a=y}v=Math.min(1,a*1.2)}else if(S)p._flS=null;p.style.setProperty(&#x27;--fl&#x27;,v.toFixed(2))});
@@ -2661,7 +2739,9 @@ function snapState(){return{g:{...GS.p},gr:{...GS.r},rack:RACK.map(m=&gt;({id:m.
 function restoreState(s){Object.keys(s.g).forEach(k=&gt;{GS.p[k]=s.g[k]});GS.r={...s.gr};RACK.forEach(m=&gt;disposeMod(m));RACK.length=0;const idMap={};const news=s.rack.map(x=&gt;{const m=newMod(x.t);m.on=x.on;Object.keys(x.p).forEach(k=&gt;{m.p[k]=x.p[k]});m.r={...x.r};m.pre=x.pre||0;m.det=x.det;m.sf=x.sf!==false;idMap[x.id]=m;return m});news.forEach((m,i)=&gt;{const x=s.rack[i];m.tr=(x.tr===&#x27;master&#x27;||x.tr==null)?x.tr:(idMap[x.tr]?idMap[x.tr].id:&#x27;master&#x27;);RACK.push(m);if(A)build(m)});PUCKS.length=0;s.pucks.forEach(p=&gt;PUCKS.push({...p}));SEL=-1;LINKS.length=0;s.links.forEach(l=&gt;{const o=l.gs?GS:RACK[l.oi];if(!o||!o.sp||!o.sp[l.id])return;LINKS.push({o,id:l.id,s:o.sp[l.id],pk:PUCKS[l.pi],ch:l.ch,amt:l.amt,inv:l.inv,base:l.base,off:l.off})});setCur(s.cur);if(s.sp)s.sp.forEach((x,ix)=&gt;{SP[ix]=x||null;thumb(ix)});chord();wire();render();renderPucks();lkSync();syncAll();apply()}
 let _rfT=0;function rndFlash(txt){const l=$(&#x27;rnd&#x27;).querySelector(&#x27;.rn&#x27;);if(!l)return;const tk=++_rfT;l.textContent=txt;setTimeout(()=&gt;{if(tk===_rfT)l.textContent=&#x27;shuffle&#x27;},900)}
 
-function grabPrev(){if(!A)return null;const g=grab(9.5),_bm=blkMax(g);if(_bm.bm.length&lt;16||_bm.peak&lt;.003)return null;const _es=evStarts(_bm.bm,Math.max(.004,_bm.peak*.02),Math.floor(.25*g.sr/128));if(_es.length&lt;2)return null;const end=_es[_es.length-1]*128;if(end&lt;128*8)return null;return trim({sr:g.sr,l:g.l.slice(0,end),r:g.r.slice(0,end)})}
+var grpCur=null;const GRP_GAP=.4;
+function grpFinalize(endMk){if(!grpCur||!A)return;const sr=A.c.sampleRate,N=A.rl.length;let dist=(endMk-grpCur.mk+N)%N;let mk=grpCur.mk;const cap=Math.floor(2.9*sr);if(dist&gt;cap){mk=(endMk-cap+N)%N;dist=cap}prevLast=dist&gt;sr*.05?trim(grabFrom(mk,dist/sr),1):null}
+function grpMark(){if(!A||!run)return;const now=A.c.currentTime,mk=A.rp;if(!grpCur){grpCur={mk,t:now};return}if(now-grpCur.t&gt;GRP_GAP){grpFinalize(mk);grpCur={mk,t:now}}else grpCur.t=now}
 function storeLbl(){const l=$(&#x27;store&#x27;).querySelector(&#x27;.rn&#x27;);if(l)l.textContent=prevTarget?&#x27;prev&#x27;:&#x27;store&#x27;}
 $(&#x27;store&#x27;).addEventListener(&#x27;pointerdown&#x27;,()=&gt;{suppressStore=false;_stT=setTimeout(()=&gt;{suppressStore=true;prevTarget=true;armed=true;$(&#x27;store&#x27;).classList.add(&#x27;act&#x27;);storeLbl()},550)});
 [&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;,&#x27;pointerleave&#x27;].forEach(ev=&gt;$(&#x27;store&#x27;).addEventListener(ev,()=&gt;clearTimeout(_stT)));
@@ -2723,6 +2803,8 @@ function applyPidm(){document.body.classList.toggle(&#x27;pidnum&#x27;,PIDM==&#x
 applyPidm();
 (function(){const _rp=_rbp.parentElement;if(_rp&amp;&amp;_rrow.parentElement!==_rp){_rp.insertBefore(_rrow,_rbp);_rrow.insertBefore(_rbp,_glp)}})();
 function puckColorL(i,a){const c=puckPalette()[i%8];return &#x27;rgba(&#x27;+c.map(v=&gt;Math.round((v*.45+.55)*255)).join(&#x27;,&#x27;)+&#x27;,&#x27;+a+&#x27;)&#x27;}
+/* prev store: record played groups (see grpMark) */
+for(const k in VOICE){const _gv=VOICE[k];VOICE[k]=(m,kp)=&gt;{grpMark();_gv(m,kp)}}
 
 
 
@@ -2731,157 +2813,168 @@ function puckColorL(i,a){const c=puckPalette()[i%8];return &#x27;rgba(&#x27;+c.m
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
 "></iframe>
 <iframe id="fl" class="off" title="loop core" aria-hidden="true" srcdoc="&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;html lang=&quot;ja&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;&gt;
-&lt;title&gt;Glitch Garden - Loop Core&lt;/title&gt;
+&lt;title&gt;Glitch Garden&lt;/title&gt;
+&lt;script&gt;document.documentElement.dataset.theme=(window.matchMedia&amp;&amp;matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).matches)?&#x27;dark&#x27;:&#x27;light&#x27;&lt;/script&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300;1,400&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
 &lt;style&gt;
-:root{--bg:#f2f8f9;--ink:#455a5f;--lo:#c9e4eb;--hi:#ffffff;--b1:#f8fcfd;--b2:#e7f2f5;
- --inset:#e7f2f5;--field:#e8f3f6;--sheetbg:#f2f8f9;--dim:#9fc3cd;--th1:#ffffff;--th2:#e6f1f4;
- --r1:#fbfdfe;--r2:#e4eff2;--rs:rgba(135,184,197,.8);--rh:#ffffff;--ac:#37b6d9;--acsoft:#8ae8ff;
- --line:rgba(55,182,217,.22);--clipink:#0d3542}
-@media(prefers-color-scheme:dark){:root{--bg:#112b32;--ink:#c6d5d9;--lo:#0a1a1e;--hi:#18404a;
- --b1:#18404a;--b2:#133139;--inset:#0f262c;--field:#0f2429;--sheetbg:#112b32;--dim:#5d8894;
- --th1:#1f4e5a;--th2:#173c46;--r1:#204f5b;--r2:#14343c;--rs:rgba(4,9,10,.85);--rh:#215664;
- --ac:#8ae8ff;--acsoft:#8ae8ff;--line:rgba(138,232,255,.18);--clipink:#0d3542}}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;background:var(--bg);color:var(--ink);
- font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-body{padding:14px 12px 40px;max-width:1100px;margin:0 auto}
-h1{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:26px;letter-spacing:.04em}
-h1 b{color:var(--ac);font-weight:400}
-.sub{color:var(--dim);font-size:11px;letter-spacing:.22em;margin:2px 0 12px}
-.zone{background:linear-gradient(145deg,var(--b1),var(--b2));border-radius:20px;padding:14px;margin:0 0 14px;
- box-shadow:8px 8px 18px var(--rs),-5px -5px 12px var(--rh)}
-.zone&gt;h2{font-size:12px;letter-spacing:.3em;color:var(--ac);font-weight:600;margin-bottom:10px;
- display:flex;justify-content:space-between;align-items:center}
-.zone&gt;h2 .tag{color:var(--dim);letter-spacing:.12em;font-size:10px}
-.zone.drop{outline:2px solid var(--ac);outline-offset:-2px}
-.pads{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
-.pad{aspect-ratio:1;border:0;border-radius:15px;cursor:pointer;color:var(--dim);font-size:12px;position:relative;
- background:linear-gradient(145deg,var(--th1),var(--th2));
- box-shadow:5px 5px 11px var(--rs),-3px -3px 8px var(--rh)}
-.pad canvas{position:absolute;inset:18% 8% 26%;width:84%;height:56%}
-.pad span{position:absolute;left:0;right:0;bottom:7%;font-size:10px;letter-spacing:.08em}
-.pad.on{color:var(--ink)}
-.pad.on::after{content:&quot;&quot;;position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;
- background:var(--ac);box-shadow:0 0 8px var(--ac)}
-.pad.sel{box-shadow:inset 5px 5px 11px var(--rs),inset -3px -3px 8px var(--rh);color:var(--ac)}
-.pad.empty{opacity:.45}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.btn{border:0;border-radius:13px;padding:10px 16px;cursor:pointer;color:var(--ink);font-size:13px;letter-spacing:.1em;
- background:linear-gradient(145deg,var(--th1),var(--th2));
- box-shadow:5px 5px 11px var(--rs),-3px -3px 8px var(--rh)}
-.btn.act{box-shadow:inset 5px 5px 11px var(--rs),inset -3px -3px 8px var(--rh);color:var(--ac)}
-.btn.play{min-width:92px}
-.ctl{display:flex;flex-direction:column;gap:3px;min-width:96px;flex:1}
-.ctl label{font-size:10px;letter-spacing:.2em;color:var(--dim);display:flex;justify-content:space-between}
-.ctl label b{color:var(--ink);font-weight:500}
-input[type=range]{width:100%;accent-color:var(--ac);height:26px}
-.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-.chip{border:0;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--dim);font-size:11px;letter-spacing:.06em;
- background:linear-gradient(145deg,var(--th1),var(--th2));
- box-shadow:3px 3px 7px var(--rs),-2px -2px 5px var(--rh)}
-.chip.act{color:var(--ac);box-shadow:inset 3px 3px 7px var(--rs),inset -2px -2px 5px var(--rh)}
-/* placement space: about one phone screen tall */
-#space{position:relative;height:92dvh;min-height:480px;border-radius:16px;overflow:hidden;cursor:pointer;
- touch-action:none;background:linear-gradient(180deg,var(--field),var(--inset));
- box-shadow:inset 4px 4px 10px var(--rs),inset -2px -2px 6px var(--rh)}
+/* UI parts follow Glitch/Beat Core (cyan): same variables, font, pad/btn/chip,
+   slider, sheet and veil. Only the placement space / wave are Loop&#x27;s own,
+   built from the same surfaces and shadows. Placed clips are frameless:
+   waveform only, state shown by waveform colour and glow. */
+:root{--bg:#f2f8f9;--ink:#455a5f;--lo:#c9e4eb;--hi:#ffffff;--b1:#f8fcfd;--b2:#e7f2f5;--inset:#e7f2f5;--field:#e8f3f6;--sheetbg:#f2f8f9;--dim:#c2dee5;--th1:#ffffff;--th2:#e6f1f4;--r1:#fbfdfe;--r2:#e4eff2;--rs:rgba(135,184,197,.8);--rh:#ffffff;--ac:#8ae8ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+ --padS:calc((min(100vw,1100px) - 127px)/8);--padM:calc((min(100vw,1100px) - 89px)/6);--chipH:28px;
+ --line:color-mix(in srgb,var(--ac) 35%,transparent)}
+:root[data-theme=dark]{--bg:#112b32;--ink:#c6d5d9;--lo:#0a1a1e;--hi:#18404a;--b1:#18404a;--b2:#133139;--inset:#0f262c;--field:#0f2429;--sheetbg:#112b32;--dim:#22535f;--th1:#1f4e5a;--th2:#173c46;--r1:#204f5b;--r2:#14343c;--rs:rgba(4,9,10,.85);--rh:#215664;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:italic 300 18px/1.35 &#x27;Cormorant Garamond&#x27;,Georgia,serif;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button,.pad,.chip,.ib,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1{font-weight:300;font-size:32px;margin:0;line-height:1;letter-spacing:-.01em}
+.btn,.chip,.pad,.ib{border:0;cursor:pointer;background:linear-gradient(145deg,var(--b1),var(--b2));box-shadow:6px 6px 14px var(--lo),-6px -6px 14px var(--hi);transition:box-shadow .18s}
+.btn{border-radius:16px;padding:6px 18px;font-weight:400;font-size:17px}
+.chip{border-radius:13px;padding:3px 12px;min-width:36px;font-size:16px;box-shadow:4px 4px 9px var(--lo),-4px -4px 9px var(--hi);
+ height:var(--chipH);display:inline-flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0}
+.ib{width:28px;height:28px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:3px 3px 8px var(--lo),-3px -3px 8px var(--hi)}
+.btn:active,.btn.act,.chip.act,.pad.act,.ib:active{box-shadow:inset 3px 3px 9px var(--lo),inset -3px -3px 9px var(--hi)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#app{position:relative;min-height:100dvh;display:flex;flex-direction:column;gap:16px;padding:14px 8px 48px;max-width:1100px;margin:0 auto}
+header{display:flex;align-items:baseline;gap:14px}
+header .tag{font-size:16px;opacity:.55}
+.zone.drop{outline:2px solid var(--ac);outline-offset:2px;border-radius:26px}
+.rh{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px 4px;font-weight:300}
+.rh .tag{font-size:16px;opacity:.55}
+.pads{display:grid;grid-template-columns:repeat(6,var(--padM));gap:13px;padding:4px;justify-content:start}
+.pads .pad{aspect-ratio:1/1}
+.pad{position:relative;border-radius:15px;padding:3px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:16px;min-height:0;box-shadow:4px 4px 10px var(--lo),-4px -4px 10px var(--hi)}
+.pad:active{box-shadow:inset 3px 3px 9px var(--lo),inset -3px -3px 9px var(--hi)}
+.pad.sel{box-shadow:inset 3px 3px 9px var(--lo),inset -3px -3px 9px var(--hi)}
+.pad.sel::before{content:&quot;&quot;;position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 20px 2px var(--ac),inset 0 0 12px var(--ac);opacity:.55;pointer-events:none}
+.pk{position:absolute;left:7px;top:3px;font-size:11px;opacity:.5}
+.pdot{position:absolute;right:7px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--dim);transition:.15s}
+.pad.on .pdot{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.pad canvas{width:92%;height:46%;display:block}
+.rn{font-size:11px;line-height:1;opacity:.8;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:8px 0;padding:2px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:2px}
+.ctl{width:160px;flex:none}
+.ctl label{display:flex;justify-content:space-between;align-items:center;font-size:16px;opacity:.9;margin-bottom:8px}
+.ctl label b{opacity:.65;font-weight:400}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:8px;background:var(--inset);box-shadow:inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi);outline:0;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,var(--th1),var(--th2));box-shadow:3px 4px 9px var(--lo),-3px -3px 7px var(--hi);cursor:grab}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:linear-gradient(145deg,var(--th1),var(--th2));box-shadow:3px 4px 9px var(--lo),-3px -3px 7px var(--hi)}
+input[type=range]:focus-visible{outline:2px solid var(--ac);outline-offset:5px}
+.ggbtn{width:calc(var(--padM)*2 + 13px);height:calc(var(--padM)/2);aspect-ratio:auto;border-radius:16px;font-size:12px;letter-spacing:.1em;color:var(--ink);
+ display:flex;align-items:center;justify-content:center;margin:18px auto 6px;padding-left:.1em}
+/* placement space: about one phone screen tall, inset surface like the visualizer */
+#space{position:relative;height:92dvh;min-height:480px;border-radius:26px;overflow:hidden;cursor:pointer;
+ touch-action:none;background:var(--bg);
+ box-shadow:inset 5px 5px 12px var(--lo),inset -5px -5px 12px var(--hi)}
 #space.drop{outline:2px solid var(--ac);outline-offset:-2px}
 #space .band{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
-#space .band.alt{background:rgba(138,232,255,.045)}
-#space .band span{position:absolute;left:7px;top:5px;font-size:10px;letter-spacing:.2em;color:var(--dim)}
+#space .band.alt{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+#space .band span{position:absolute;left:7px;top:5px;font-size:13px;opacity:.55}
 #space .gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line);opacity:.45}
 #space .gl.beat{opacity:.85}
 #space .gl.bar{background:var(--ac);opacity:.5;width:1.5px}
-#space .barnum{position:absolute;top:5px;font-size:10px;letter-spacing:.14em;color:var(--dim);
- transform:translateX(4px)}
-.clip{position:absolute;height:56px;transform:translateY(-50%);border-radius:10px;cursor:grab;overflow:hidden;
- touch-action:none;color:var(--clipink);
- background:linear-gradient(145deg,rgba(138,232,255,.95),rgba(55,182,217,.95));
- box-shadow:3px 4px 9px var(--rs)}
-.clip canvas{position:absolute;inset:3px 2px 14px;width:calc(100% - 4px);height:calc(100% - 17px)}
-.clip span{position:absolute;left:5px;right:3px;bottom:2px;font-size:9px;font-weight:700;letter-spacing:.04em;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.clip.sel{outline:2px solid var(--ink);outline-offset:-2px;z-index:3}
+#space .barnum{position:absolute;top:5px;font-size:13px;opacity:.55;transform:translateX(4px)}
+/* placed clip: frameless, waveform only. The 56px tall element stays as the
+   grab area; state is waveform colour + glow (sel ink, solo accent, mute faded) */
+.clip{position:absolute;height:56px;transform:translateY(-50%);cursor:grab;
+ touch-action:none;background:transparent}
+.clip canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.clip.sel{z-index:3}
+.clip.sel canvas{filter:drop-shadow(0 0 6px var(--ac))}
+.clip.solo canvas{filter:drop-shadow(0 0 10px var(--ac)) drop-shadow(0 0 3px var(--ac))}
 .clip.muted{opacity:.38}
-.clip.solo{outline:2px solid var(--acsoft);outline-offset:-2px}
-.clip .badge{position:absolute;top:3px;right:5px;font-size:9px;font-weight:700;letter-spacing:.05em}
+/* drag preview: the waveform exactly where it will land (head at the finger,
+   snapped in grid mode), so release position = placed position */
+.clip.preview{pointer-events:none;z-index:5;opacity:.9}
+.clip.preview canvas{filter:drop-shadow(0 0 8px var(--ac))}
 .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);
- box-shadow:0 0 9px var(--acsoft);display:none;z-index:4;pointer-events:none}
+ box-shadow:0 0 9px var(--ac);display:none;z-index:4;pointer-events:none}
 .ph.on{display:block}
-#wave{width:100%;height:120px;display:block;border-radius:14px;background:var(--field);
- box-shadow:inset 4px 4px 10px var(--rs),inset -2px -2px 6px var(--rh)}
+#wave{width:100%;height:120px;display:block;border-radius:26px;background:var(--bg);
+ box-shadow:inset 5px 5px 12px var(--lo),inset -5px -5px 12px var(--hi)}
 .pad,.chip,#wave{touch-action:none}
 #veil{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;cursor:pointer;
- background:rgba(17,43,50,.35);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:opacity .6s}
-#veil span{font-family:Georgia,serif;font-style:italic;font-size:30px;letter-spacing:.14em;color:var(--ink)}
+ background:color-mix(in srgb,var(--b1) 55%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+ color:var(--ink);font-style:italic;font-size:16px;letter-spacing:.3em;padding-left:.3em;transition:opacity .6s;
+ -webkit-mask-image:radial-gradient(115% 115% at 50% 50%,#000 58%,transparent 88%);
+ mask-image:radial-gradient(115% 115% at 50% 50%,#000 58%,transparent 88%)}
 #veil.gone{opacity:0;pointer-events:none}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:84dvh;overflow:auto;padding:20px 18px 34px;display:none;
- background:var(--sheetbg);border-radius:22px 22px 0 0;box-shadow:0 -12px 34px var(--rs)}
+#sheet{position:fixed;left:18px;right:18px;max-width:1464px;margin:0 auto;top:auto;bottom:10px;z-index:40;
+ max-height:84dvh;overflow:auto;padding:16px 22px 22px;border-radius:26px;background:var(--sheetbg);
+ box-shadow:8px 8px 22px var(--lo),-8px -8px 22px var(--hi);display:none}
 #sheet.open{display:block}
-#sheet h3{font-size:13px;letter-spacing:.26em;color:var(--ac);margin:16px 0 6px}
-#sheet p{font-size:13.5px;line-height:1.85}
-#sheet .x{float:right}
-#ghost{position:fixed;z-index:20;pointer-events:none;padding:8px 14px;border-radius:12px;
- color:var(--clipink);background:linear-gradient(145deg,var(--acsoft),var(--ac));font-size:12px;font-weight:700;
- letter-spacing:.06em;box-shadow:6px 8px 18px var(--rs);transform:translate(-50%,-130%)}
-.hint{color:var(--dim);font-size:11px;letter-spacing:.08em;margin-top:8px;line-height:1.7}
-@media(min-width:900px){.pads{grid-template-columns:repeat(12,1fr)}}
+.sh{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:20px;font-size:24px}
+.sh #sht{flex:1 1 auto}
+#shx{width:var(--chipH);height:var(--chipH)}
+#sh_read{font-style:normal;font-family:-apple-system,&#x27;Helvetica Neue&#x27;,Arial,sans-serif}
+#sh_read *{font-style:normal}
+.asgh{font-size:13px;color:var(--ink);font-style:normal;margin:12px 0 6px}
+.rdp{font-size:14px;line-height:1.75;margin:4px 0 12px}
+#ghost{position:fixed;z-index:20;pointer-events:none;padding:6px 18px;border-radius:16px;
+ color:var(--ink);background:linear-gradient(145deg,var(--b1),var(--b2));font-size:17px;font-weight:400;
+ box-shadow:6px 6px 14px var(--lo),-6px -6px 14px var(--hi);transform:translate(0,-170%)}
+#msg{font-size:16px;opacity:.55;margin-left:4px;min-height:1.35em}
+@media(max-width:860px){
+ #app{padding:12px 8px 40px;gap:14px}
+ #sheet{left:8px;right:8px;padding:14px 14px 18px}
+ h1{font-size:28px}
+}
+@media(max-width:520px){
+ h1{font-size:26px}
+ .ctl{width:calc(50% - 10px)}
+}
+@media(min-width:900px){:root{--padM:66px;--padS:44px}}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-&lt;h1&gt;Glitch Garden &lt;b&gt;loop core&lt;/b&gt;&lt;/h1&gt;
-&lt;div class=&quot;sub&quot;&gt;PADS / SPACE / EDIT&lt;/div&gt;
+&lt;div id=&quot;app&quot;&gt;
+&lt;header&gt;&lt;h1&gt;Glitch Garden&lt;/h1&gt;&lt;span class=&quot;tag&quot;&gt;loop&lt;/span&gt;&lt;/header&gt;
 
-&lt;div class=&quot;zone&quot;&gt;&lt;h2&gt;glitch pads &lt;span class=&quot;tag&quot;&gt;glitch core&lt;/span&gt;&lt;/h2&gt;
-&lt;div class=&quot;pads&quot; id=&quot;gpads&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;tap: play + select / drag into the space to place. dragging to the bottom of the page scrolls gently.&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;zone&quot;&gt;&lt;h2 class=&quot;rh&quot;&gt;glitch pads&lt;/h2&gt;
+&lt;div class=&quot;pads&quot; id=&quot;gpads&quot;&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;div class=&quot;zone&quot;&gt;&lt;h2&gt;beat pads &lt;span class=&quot;tag&quot;&gt;beat core&lt;/span&gt;&lt;/h2&gt;
+&lt;div class=&quot;zone&quot;&gt;&lt;h2 class=&quot;rh&quot;&gt;beat pads&lt;/h2&gt;
 &lt;div class=&quot;pads&quot; id=&quot;bpads&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;row&quot; style=&quot;margin-top:10px&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;sync&quot;&gt;sync pads&lt;/button&gt;
-&lt;button class=&quot;btn&quot; id=&quot;demo&quot;&gt;demo sounds&lt;/button&gt;
-&lt;label class=&quot;btn&quot; for=&quot;file&quot;&gt;import audio&lt;/label&gt;&lt;input type=&quot;file&quot; id=&quot;file&quot; accept=&quot;audio/*&quot; hidden&gt;&lt;/div&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;sync&quot;&gt;sync&lt;/button&gt;
+&lt;button class=&quot;btn&quot; id=&quot;demo&quot;&gt;demo&lt;/button&gt;
+&lt;label class=&quot;btn&quot; for=&quot;file&quot;&gt;import&lt;/label&gt;&lt;input type=&quot;file&quot; id=&quot;file&quot; accept=&quot;audio/*&quot; hidden&gt;&lt;/div&gt;
 &lt;div class=&quot;chips&quot; id=&quot;mats&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
 
-&lt;div class=&quot;zone&quot; id=&quot;spaceZone&quot;&gt;&lt;h2&gt;space &lt;span class=&quot;tag&quot; id=&quot;pos&quot;&gt;bar 1&lt;/span&gt;&lt;/h2&gt;
-&lt;div class=&quot;row&quot; style=&quot;margin-bottom:10px&quot;&gt;
-&lt;button class=&quot;btn play&quot; id=&quot;play&quot;&gt;play&lt;/button&gt;
+&lt;div class=&quot;zone&quot; id=&quot;spaceZone&quot;&gt;&lt;h2 class=&quot;rh&quot;&gt;space &lt;span class=&quot;tag&quot; id=&quot;pos&quot;&gt;bar 1&lt;/span&gt;&lt;/h2&gt;
+&lt;div class=&quot;row&quot;&gt;
+&lt;button class=&quot;btn&quot; id=&quot;play&quot;&gt;play&lt;/button&gt;
 &lt;button class=&quot;btn&quot; id=&quot;stop&quot;&gt;stop&lt;/button&gt;
 &lt;button class=&quot;btn&quot; id=&quot;gridBtn&quot;&gt;grid&lt;/button&gt;
+&lt;button class=&quot;btn&quot; id=&quot;airplay&quot;&gt;airplay&lt;/button&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;bpm &lt;b id=&quot;bpmv&quot;&gt;120&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;bpm&quot; min=&quot;60&quot; max=&quot;200&quot; step=&quot;1&quot; value=&quot;120&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;swing &lt;b id=&quot;swv&quot;&gt;0&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;swing&quot; min=&quot;0&quot; max=&quot;50&quot; step=&quot;1&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
-&lt;div class=&quot;chips&quot; id=&quot;bars&quot; style=&quot;margin:0 0 10px&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;chips&quot; id=&quot;bars&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;space&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;chips&quot; id=&quot;rowSel&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;row&quot; style=&quot;margin-top:8px&quot;&gt;
-&lt;button class=&quot;chip&quot; id=&quot;rmute&quot;&gt;row mute&lt;/button&gt;
-&lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;row vol&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;rvol&quot; min=&quot;0&quot; max=&quot;120&quot; value=&quot;90&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;cut&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;rcut&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;100&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;drive&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;rdrive&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;echo&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;recho&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;room&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;rroom&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class=&quot;row&quot; style=&quot;margin-top:10px&quot;&gt;&lt;button class=&quot;btn&quot; id=&quot;clearAll&quot;&gt;clear all&lt;/button&gt;&lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;drag a pad or material into the space to place its waveform freely. tap the space to place the selected sound there. grid mode snaps placement to the grid. tap a waveform to edit it below, drag it to move, drag it out of the space to delete.&lt;/div&gt;
 &lt;/div&gt;
 
-&lt;div class=&quot;zone&quot; id=&quot;editZone&quot;&gt;&lt;h2&gt;edit &lt;span class=&quot;tag&quot; id=&quot;selname&quot;&gt;none&lt;/span&gt;&lt;/h2&gt;
+&lt;div class=&quot;zone&quot; id=&quot;editZone&quot;&gt;&lt;h2 class=&quot;rh&quot;&gt;edit &lt;span class=&quot;tag&quot; id=&quot;selname&quot;&gt;none&lt;/span&gt;&lt;/h2&gt;
 &lt;canvas id=&quot;wave&quot; width=&quot;960&quot; height=&quot;240&quot;&gt;&lt;/canvas&gt;
-&lt;div class=&quot;row&quot; style=&quot;margin-top:10px&quot;&gt;
+&lt;div class=&quot;row&quot;&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;pitch &lt;b id=&quot;pv&quot;&gt;0&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;pitch&quot; min=&quot;-12&quot; max=&quot;12&quot; step=&quot;1&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;stretch &lt;b id=&quot;stv&quot;&gt;100%&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;stretch&quot; min=&quot;50&quot; max=&quot;200&quot; value=&quot;100&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;velocity &lt;b id=&quot;velv&quot;&gt;100%&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;vel&quot; min=&quot;0&quot; max=&quot;150&quot; value=&quot;100&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;repeat &lt;b id=&quot;repv&quot;&gt;1&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;rep&quot; min=&quot;1&quot; max=&quot;8&quot; step=&quot;1&quot; value=&quot;1&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;repeat gap &lt;b id=&quot;rgv&quot;&gt;1&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;repgap&quot; min=&quot;1&quot; max=&quot;8&quot; step=&quot;1&quot; value=&quot;4&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;gap &lt;b id=&quot;rgv&quot;&gt;1&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;repgap&quot; min=&quot;1&quot; max=&quot;8&quot; step=&quot;1&quot; value=&quot;4&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;gate &lt;b id=&quot;gatev&quot;&gt;100%&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;gate&quot; min=&quot;10&quot; max=&quot;100&quot; value=&quot;100&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
-&lt;div class=&quot;row&quot; style=&quot;margin-top:6px&quot;&gt;
+&lt;div class=&quot;row&quot;&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;trim in &lt;b id=&quot;t0v&quot;&gt;0%&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;trim0&quot; min=&quot;0&quot; max=&quot;90&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;ctl&quot;&gt;&lt;label&gt;trim out &lt;b id=&quot;t1v&quot;&gt;100%&lt;/b&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;trim1&quot; min=&quot;10&quot; max=&quot;100&quot; value=&quot;100&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;chips&quot; id=&quot;slices&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;row&quot; style=&quot;margin-top:10px&quot;&gt;
+&lt;div class=&quot;row&quot;&gt;
 &lt;button class=&quot;btn&quot; id=&quot;rev&quot;&gt;reverse&lt;/button&gt;
 &lt;button class=&quot;btn&quot; id=&quot;phase&quot;&gt;phase&lt;/button&gt;
 &lt;button class=&quot;btn&quot; id=&quot;solo&quot;&gt;solo&lt;/button&gt;
@@ -2890,27 +2983,27 @@ input[type=range]{width:100%;accent-color:var(--ac);height:26px}
 &lt;button class=&quot;btn&quot; id=&quot;dup&quot;&gt;duplicate&lt;/button&gt;
 &lt;button class=&quot;btn&quot; id=&quot;delClip&quot;&gt;delete&lt;/button&gt;
 &lt;/div&gt;
-&lt;div class=&quot;hint&quot;&gt;tap a waveform in the space to edit it here. drag the grid lines on the wave to trim and move slice cuts. repeat gap is in 16th notes (4 = one beat). drag the wave back into the space to place a copy.&lt;/div&gt;
 &lt;/div&gt;
 
-&lt;div class=&quot;zone&quot;&gt;&lt;h2&gt;save / export&lt;/h2&gt;
+&lt;div class=&quot;zone&quot;&gt;&lt;h2 class=&quot;rh&quot;&gt;save&lt;/h2&gt;
 &lt;div class=&quot;row&quot;&gt;
 &lt;button class=&quot;btn&quot; id=&quot;expG&quot;&gt;export .ggarden&lt;/button&gt;
 &lt;button class=&quot;btn&quot; id=&quot;expW&quot;&gt;export wav&lt;/button&gt;
-&lt;label class=&quot;btn&quot; for=&quot;impG&quot;&gt;import .ggarden&lt;/label&gt;&lt;input type=&quot;file&quot; id=&quot;impG&quot; accept=&quot;.ggarden,.json&quot; hidden&gt;
-&lt;button class=&quot;btn&quot; id=&quot;readme&quot;&gt;readme&lt;/button&gt;
+&lt;label class=&quot;btn&quot; for=&quot;impG&quot;&gt;import&lt;/label&gt;&lt;input type=&quot;file&quot; id=&quot;impG&quot; accept=&quot;.ggarden,.json&quot; hidden&gt;
 &lt;/div&gt;
-&lt;div class=&quot;hint&quot; id=&quot;msg&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;msg&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;button class=&quot;pad ggbtn&quot; id=&quot;readme&quot;&gt;readme&lt;/button&gt;
+&lt;/div&gt;
 
-&lt;div id=&quot;sheet&quot;&gt;&lt;button class=&quot;btn x&quot; id=&quot;sheetx&quot;&gt;close&lt;/button&gt;&lt;div id=&quot;sheetbody&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;div id=&quot;veil&quot;&gt;&lt;span&gt;start&lt;/span&gt;&lt;/div&gt;
+&lt;div id=&quot;sheet&quot;&gt;&lt;div class=&quot;sh&quot;&gt;&lt;span id=&quot;sht&quot;&gt;readme&lt;/span&gt;&lt;button class=&quot;ib&quot; id=&quot;sheetx&quot; aria-label=&quot;close&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 14 14&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.1&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M3.5 3.5l7 7M10.5 3.5l-7 7&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;sh_read&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;veil&quot;&gt;start&lt;/div&gt;
 
 &lt;script&gt;
 &#x27;use strict&#x27;;
 const $=id=&gt;document.getElementById(id);
 const clamp=(x,a,b)=&gt;Math.max(a,Math.min(b,x));
 /* ---------- state ---------- */
-let AC=null,master=null,rowNodes=[];
+let AC=null,master=null,rowNodes=[],outNode=null;
 let bpm=120,bars=2,swing=0,gridMode=false,playing=false,step=0,nextT=0,timer=null;
 let selRow=0,selSlice=-1,selMat=null,selClip=null;
 const NROW=4;
@@ -2929,7 +3022,8 @@ function cloneEdit(e){const c=Object.assign(defEdit(),e||{});c.cuts=Array.isArra
 function audio(){if(AC)return AC;const C=window.AudioContext||window.webkitAudioContext;AC=new C();
  const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.25;
  const lim=AC.createDynamicsCompressor();lim.threshold.value=-2;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;
- master=AC.createGain();master.gain.value=.9;master.connect(comp);comp.connect(lim);lim.connect(AC.destination);
+ master=AC.createGain();master.gain.value=.9;master.connect(comp);comp.connect(lim);outNode=lim;lim.connect(AC.destination);
+ try{parent.postMessage({type:&#x27;gg-audio-ready&#x27;},&#x27;*&#x27;)}catch(e){}
  rowNodes=rows.map(()=&gt;buildRow(AC,master));return AC}
 function irBuf(c,sec,dec){const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);
  for(let ch=0;ch&lt;2;ch++){const d=b.getChannelData(ch);for(let i=0;i&lt;n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,dec)}return b}
@@ -2977,8 +3071,23 @@ function sliceRange(e,slice){ensureCuts(e);
  return[(a-e.t0)/(e.t1-e.t0),(b-e.t0)/(e.t1-e.t0)]}
 function matDur(m,slice,edit){const e=edit||m.edit,r=sliceRange(e,slice);
  return (m.l.length/m.sr)*(e.t1-e.t0)*(r[1]-r[0])*(e.stretch||1)/Math.pow(2,e.pitch/12)}
-function clipDurSteps(clip){const m=mats[clip.mid];if(!m)return 1;
- return clamp(matDur(m,clip.slice,clip.edit)/(60/bpm/4),.25,64)}
+function durSteps(mid,slice,edit){const m=mats[mid];if(!m)return 1;
+ return clamp(matDur(m,slice,edit)/(60/bpm/4),.25,64)}
+function clipDurSteps(clip){return durSteps(clip.mid,clip.slice,clip.edit)}
+/* clip geometry: waveform head at start, centre at y, exactly as placed.
+   Near the right edge the element (grab area) is pulled left but the canvas
+   is offset back, so the waveform itself never shifts from its position. */
+function clipGeom(el,cv,start,y,dur){const ns=steps(),sp=$(&#x27;space&#x27;);
+ const W=sp.clientWidth||0,H=sp.clientHeight||0;
+ if(W&gt;0&amp;&amp;H&gt;0){const left=start/ns*W,top=y*H;
+  const wpx=Math.max(26,Math.min(dur,ns-start)/ns*W);
+  const elLeft=Math.min(left,Math.max(0,W-26));
+  el.style.left=elLeft+&#x27;px&#x27;;el.style.top=top+&#x27;px&#x27;;
+  el.style.width=(wpx+(left-elLeft))+&#x27;px&#x27;;
+  cv.style.left=(left-elLeft)+&#x27;px&#x27;;cv.style.width=wpx+&#x27;px&#x27;}
+ else{el.style.left=(start/ns*100)+&#x27;%&#x27;;el.style.top=(y*100)+&#x27;%&#x27;;
+  el.style.width=&#x27;max(26px,&#x27;+(Math.min(dur,ns-start)/ns*100)+&#x27;%)&#x27;;
+  cv.style.left=&#x27;0&#x27;;cv.style.width=&#x27;100%&#x27;}}
 function playMat(m,when,dest,slice,vel,pitchOff,gateSec,edit,phase){if(!m||!AC)return;
  const e=edit||m.edit,buf=matBuf(m,e),s=AC.createBufferSource();
  s.buffer=buf;s.playbackRate.value=Math.pow(2,(e.pitch+(pitchOff||0))/12);
@@ -3016,11 +3125,10 @@ function receivePads(core,list){(list||[]).forEach((p,i)=&gt;{if(p&amp;&amp;p.l&
   addMat(core+&#x27;-&#x27;+i,core+&#x27; &#x27;+(i+1),core,p.sr||44100,l,r);pads[core][i]=core+&#x27;-&#x27;+i}
   else pads[core][i]=null});renderPads();renderMats();save()}
 window.addEventListener(&#x27;message&#x27;,e=&gt;{const d=e.data;if(d&amp;&amp;d.type===&#x27;gg-pads&#x27;){receivePads(&#x27;glitch&#x27;,d.glitch);receivePads(&#x27;beat&#x27;,d.beat);
- msg(&#x27;pads synced&#x27;)}});
+ msg(&#x27;synced&#x27;)}});
 function requestPads(){try{parent.postMessage({type:&#x27;gg-pads-request&#x27;},&#x27;*&#x27;)}catch(e){}}
 /* ---------- render ---------- */
-function waveColor(){try{return getComputedStyle(document.documentElement)
- .getPropertyValue(&#x27;--ac&#x27;).trim()||&#x27;#37b6d9&#x27;}catch(e){return&#x27;#37b6d9&#x27;}}
+function waveColor(){return&#x27;#9a9a95&#x27;}
 function peaks(cv,m){const x=cv.getContext&amp;&amp;cv.getContext(&#x27;2d&#x27;);if(!x||!m)return;
  const W=cv.width,H=cv.height;x.clearRect(0,0,W,H);x.fillStyle=waveColor();
  const n=m.l.length;for(let px=0;px&lt;W;px++){const a=Math.floor(px/W*n),b=Math.max(a+1,Math.floor((px+1)/W*n));
@@ -3028,26 +3136,30 @@ function peaks(cv,m){const x=cv.getContext&amp;&amp;cv.getContext(&#x27;2d&#x27;
   const h=Math.max(1,mx*H);x.fillRect(px,(H-h)/2,1,h)}}
 function renderPads(){[[&#x27;glitch&#x27;,&#x27;gpads&#x27;],[&#x27;beat&#x27;,&#x27;bpads&#x27;]].forEach(([core,el])=&gt;{const box=$(el);box.innerHTML=&#x27;&#x27;;
  pads[core].forEach((id,i)=&gt;{const b=document.createElement(&#x27;button&#x27;);
-  b.className=&#x27;pad&#x27;+(id?&#x27; on&#x27;:&#x27; empty&#x27;)+(id&amp;&amp;id===selMat?&#x27; sel&#x27;:&#x27;&#x27;);
-  b.innerHTML=&#x27;&lt;canvas width=&quot;96&quot; height=&quot;54&quot;&gt;&lt;/canvas&gt;&lt;span&gt;&#x27;+(i+1)+&#x27;&lt;/span&gt;&#x27;;
+  b.className=&#x27;pad&#x27;+(id?&#x27; on&#x27;:&#x27;&#x27;)+(id&amp;&amp;id===selMat?&#x27; sel&#x27;:&#x27;&#x27;);
+  b.innerHTML=&#x27;&lt;i class=&quot;pdot&quot;&gt;&lt;/i&gt;&lt;span class=&quot;pk&quot;&gt;&#x27;+(i+1)+&#x27;&lt;/span&gt;&lt;canvas width=&quot;120&quot; height=&quot;30&quot;&gt;&lt;/canvas&gt;&#x27;;
   if(id&amp;&amp;mats[id])peaks(b.querySelector(&#x27;canvas&#x27;),mats[id]);
   if(id)dragify(b,()=&gt;mats[id]?mats[id].name:id,(x,y)=&gt;{
     const at=spaceAt(x,y);if(!at)return;
     audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();
-    placeMat(id,-1,at);msg(mats[id].name+&#x27; -&gt; space&#x27;)},hoverSpace);
+    placeMat(id,-1,at);msg(&#x27;placed&#x27;)},
+   (x,y)=&gt;showPreview(id,-1,mats[id]?mats[id].edit:null,x,y));
   b.onclick=()=&gt;{if(Date.now()-_dragEnd&lt;250)return;audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();
    if(id){selectMat(id);playMat(mats[id],0,master,-1)}
-   else msg(core+&#x27; pad &#x27;+(i+1)+&#x27; is empty — store a sound in &#x27;+core+&#x27; core, then sync pads&#x27;)};
+   else msg(&#x27;empty&#x27;)};
   box.appendChild(b)})})}
 function renderMats(){const box=$(&#x27;mats&#x27;);box.innerHTML=&#x27;&#x27;;
  Object.values(mats).forEach(m=&gt;{const c=document.createElement(&#x27;button&#x27;);
   c.className=&#x27;chip&#x27;+(m.id===selMat?&#x27; act&#x27;:&#x27;&#x27;);c.textContent=m.name;
   c.onclick=()=&gt;{if(Date.now()-_dragEnd&lt;250)return;selectMat(m.id)};
   dragify(c,()=&gt;m.name,(x,y)=&gt;{const at=spaceAt(x,y);if(!at)return;
-   audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();placeMat(m.id,-1,at)},hoverSpace);
+   audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();placeMat(m.id,-1,at)},
+   (x,y)=&gt;showPreview(m.id,-1,m.edit,x,y));
   box.appendChild(c)})}
 function selectMat(id){selMat=id;selSlice=-1;renderPads();renderMats()}
-function snapPos(at){if(!gridMode)return{start:clamp(at.pos,0,steps()-.01),y:clamp(at.y,.02,.98)};
+function snapPos(at){if(!gridMode)
+  /* free: waveform head and centre exactly at the finger, edges included */
+  return{start:clamp(at.pos,0,steps()-.01),y:clamp(at.y,0,1)};
  return{start:clamp(Math.round(at.pos),0,steps()-1),y:(rowOf(at.y)+.5)/NROW}}
 function placeMat(mid,slice,at,edit){if(!mats[mid])return null;
  const p=snapPos(at);
@@ -3056,9 +3168,14 @@ function placeMat(mid,slice,at,edit){if(!mats[mid])return null;
  clips.push(clip);selClip=clip.id;selRow=rowOf(clip.y);
  playClip(clip,AC?AC.currentTime+.02:0,rowNodes[selRow]?rowNodes[selRow].inp:master);
  renderSpace();syncEditUI();drawWave();save();return clip}
+function clipWaveColor(clip){const cs=getComputedStyle(document.documentElement);
+ const v=n=&gt;(cs.getPropertyValue(n)||&#x27;&#x27;).trim();
+ if(clip.id===&#x27;preview&#x27;||clip.edit.solo)return v(&#x27;--ac&#x27;)||&#x27;#8ae8ff&#x27;;
+ if(clip.id===selClip)return v(&#x27;--ink&#x27;)||&#x27;#455a5f&#x27;;
+ return waveColor()}
 function clipPeaks(cv,clip){const x=cv.getContext&amp;&amp;cv.getContext(&#x27;2d&#x27;);const m=mats[clip.mid];
  if(!x||!m)return;const W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
- x.fillStyle=&#x27;rgba(13,53,66,.78)&#x27;;const e=clip.edit,r=sliceRange(e,clip.slice);
+ x.fillStyle=clipWaveColor(clip);const e=clip.edit,r=sliceRange(e,clip.slice);
  const a0=Math.floor((e.t0+r[0]*(e.t1-e.t0))*m.l.length),
        b0=Math.max(a0+1,Math.floor((e.t0+r[1]*(e.t1-e.t0))*m.l.length));
  for(let px=0;px&lt;W;px++){const a=a0+Math.floor(px/W*(b0-a0)),
@@ -3081,21 +3198,24 @@ function renderSpace(){const sp=$(&#x27;space&#x27;);sp.innerHTML=&#x27;&#x27;;c
   el.className=&#x27;clip&#x27;+(clip.id===selClip?&#x27; sel&#x27;:&#x27;&#x27;)+(clip.edit.mute?&#x27; muted&#x27;:&#x27;&#x27;)
    +(clip.edit.solo?&#x27; solo&#x27;:&#x27;&#x27;);
   el.dataset.clip=clip.id;
-  el.style.left=(clip.start/ns*100)+&#x27;%&#x27;;
-  el.style.top=(clip.y*100)+&#x27;%&#x27;;
-  el.style.width=&#x27;max(26px,&#x27;+(Math.min(clipDurSteps(clip),ns-clip.start)/ns*100)+&#x27;%)&#x27;;
-  const badge=clip.edit.repeat&gt;1?&#x27;x&#x27;+clip.edit.repeat:(clip.edit.phase?&#x27;phase&#x27;:&#x27;&#x27;);
-  el.innerHTML=&#x27;&lt;canvas width=&quot;240&quot; height=&quot;40&quot;&gt;&lt;/canvas&gt;&lt;span&gt;&lt;/span&gt;&#x27;
-   +(badge?&#x27;&lt;i class=&quot;badge&quot;&gt;&#x27;+badge+&#x27;&lt;/i&gt;&#x27;:&#x27;&#x27;);
-  el.querySelector(&#x27;span&#x27;).textContent=m?m.name+(clip.slice&gt;=0?&#x27; / &#x27;+(clip.slice+1):&#x27;&#x27;):&#x27;clip&#x27;;
+  el.innerHTML=&#x27;&lt;canvas width=&quot;240&quot; height=&quot;56&quot;&gt;&lt;/canvas&gt;&#x27;;
+  clipGeom(el,el.querySelector(&#x27;canvas&#x27;),clip.start,clip.y,clipDurSteps(clip));
   clipPeaks(el.querySelector(&#x27;canvas&#x27;),clip);
-  dragify(el,()=&gt;el.querySelector(&#x27;span&#x27;).textContent,(x,y)=&gt;{
+  dragify(el,()=&gt;m?m.name+(clip.slice&gt;=0?&#x27; / &#x27;+(clip.slice+1):&#x27;&#x27;):&#x27;clip&#x27;,(x,y,sx,sy)=&gt;{
     const at=spaceAt(x,y);
-    if(at){const p=snapPos(at);clip.start=p.start;clip.y=p.y;
+    if(at){const grab=spaceAt(sx,sy,0)||at;
+     /* keep the grabbed point under the finger instead of jumping clip start to it */
+     const p=snapPos({pos:at.pos-(grab.pos-clip.start),y:at.y-(grab.y-clip.y)});
+     clip.start=p.start;clip.y=p.y;
      selClip=clip.id;selRow=rowOf(clip.y);msg(&#x27;moved&#x27;)}
     else{clips=clips.filter(c=&gt;c!==clip);
-     if(selClip===clip.id)selClip=null;msg(&#x27;clip removed&#x27;)}
-    renderSpace();syncEditUI();drawWave();save()},hoverSpace);
+     if(selClip===clip.id)selClip=null;msg(&#x27;removed&#x27;)}
+    renderSpace();syncEditUI();drawWave();save()},
+   (x,y,sx,sy)=&gt;{const at=spaceAt(x,y);if(!at){hidePreview();return false}
+    const grab=spaceAt(sx,sy,0)||at;
+    el.style.opacity=&#x27;.3&#x27;;
+    return showPreviewAt(clip.mid,clip.slice,clip.edit,
+     {pos:at.pos-(grab.pos-clip.start),y:at.y-(grab.y-clip.y)})});
   el.onclick=ev=&gt;{ev.stopPropagation();
    if(Date.now()-_dragEnd&lt;250)return;audio();
    if(AC.state===&#x27;suspended&#x27;)AC.resume();
@@ -3108,16 +3228,7 @@ function renderBars(){const box=$(&#x27;bars&#x27;);box.innerHTML=&#x27;&#x27;;
  [1,2,4].forEach(n=&gt;{const c=document.createElement(&#x27;button&#x27;);
   c.className=&#x27;chip&#x27;+(bars===n?&#x27; act&#x27;:&#x27;&#x27;);c.textContent=n+(n===1?&#x27; bar&#x27;:&#x27; bars&#x27;);
   c.onclick=()=&gt;{bars=n;renderBars();renderSpace();save()};box.appendChild(c)})}
-function renderRowFx(){const box=$(&#x27;rowSel&#x27;);box.innerHTML=&#x27;&#x27;;
- for(let i=0;i&lt;NROW;i++){const c=document.createElement(&#x27;button&#x27;);
-  c.className=&#x27;chip&#x27;+(i===selRow?&#x27; act&#x27;:&#x27;&#x27;);c.textContent=&#x27;row &#x27;+(i+1);
-  c.onclick=()=&gt;{selRow=i;renderRowFx()};box.appendChild(c)}
- const t=rows[selRow];
- $(&#x27;rmute&#x27;).classList.toggle(&#x27;act&#x27;,t.mute);
- $(&#x27;rvol&#x27;).value=Math.round(t.vol*100);$(&#x27;rcut&#x27;).value=Math.round(t.cut*100);
- $(&#x27;rdrive&#x27;).value=Math.round(t.drive*100);$(&#x27;recho&#x27;).value=Math.round(t.echo*100);
- $(&#x27;rroom&#x27;).value=Math.round(t.room*100)}
-function renderAll(){renderPads();renderMats();renderBars();renderSpace();renderRowFx();
+function renderAll(){renderPads();renderMats();renderBars();renderSpace();
  syncEditUI();drawWave();
  $(&#x27;bpm&#x27;).value=bpm;$(&#x27;bpmv&#x27;).textContent=bpm;
  $(&#x27;swing&#x27;).value=Math.round(swing*100);$(&#x27;swv&#x27;).textContent=Math.round(swing*100);
@@ -3141,7 +3252,7 @@ function drawWave(){const cv=$(&#x27;wave&#x27;),x=cv.getContext&amp;&amp;cv.get
   x.globalAlpha=(px/W&gt;=e.t0&amp;&amp;px/W&lt;=e.t1)?1:.28;
   const h=Math.max(1,mx*(H-16));x.fillRect(px,(H-h)/2,1,h)}
  x.globalAlpha=1;
- x.fillStyle=waveColor();x.font=&#x27;600 17px system-ui&#x27;;x.textAlign=&#x27;center&#x27;;
+ x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(&#x27;--ac&#x27;).trim()||&#x27;#8ae8ff&#x27;;x.font=&quot;italic 300 16px &#x27;Cormorant Garamond&#x27;,Georgia,serif&quot;;x.textAlign=&#x27;center&#x27;;
  e.cuts.forEach(c=&gt;{x.fillRect(c*W-1,4,2,H-8);
   x.beginPath();x.arc(c*W,13,5,0,7);x.fill()});
  if(e.slices&gt;1)for(let si=0;si&lt;e.slices;si++){const r=sliceRange(e,si);
@@ -3287,7 +3398,7 @@ async function exportWav(){audio();const sr=44100,spb=60/bpm/4,dur=steps()*spb+2
  const buf=await oc.startRendering();
  AC=keepAC;master=keepMaster;rowNodes=keepRows;
  Object.values(mats).forEach(m=&gt;{m._bufs={}});
- download(&#x27;glitch-garden-loop.wav&#x27;,wavBlob(buf));msg(&#x27;wav exported&#x27;)}
+ download(&#x27;glitch-garden-loop.wav&#x27;,wavBlob(buf));msg(&#x27;exported&#x27;)}
 /* ---------- drag &amp; drop (pointer events: mouse + touch, auto-scroll) ---------- */
 let _dragEnd=0;
 function dragify(el,label,onDrop,onHover,veto){el.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{
@@ -3295,42 +3406,57 @@ function dragify(el,label,onDrop,onHover,veto){el.addEventListener(&#x27;pointer
  const sx=e.clientX,sy=e.clientY;let started=false,ghost=null,lx=sx,ly=sy,raf=0;
  const autoScroll=()=&gt;{if(!started)return;
   const H=window.innerHeight||800;let sp=0;
-  if(ly&gt;H-90)sp=Math.min(16,(ly-(H-90))/90*16);       /* gentle, grows near edge */
-  else if(ly&lt;70)sp=-Math.min(16,(70-ly)/70*16);
-  if(sp){window.scrollBy(0,sp);if(onHover)onHover(lx,ly)}
+  if(ly&gt;H-90)sp=Math.min(7,(ly-(H-90))/90*7);         /* gentle, grows near edge */
+  else if(ly&lt;70)sp=-Math.min(7,(70-ly)/70*7);
+  const spEl=$(&#x27;space&#x27;);
+  if(sp&amp;&amp;spEl){const r=spEl.getBoundingClientRect();
+   const inside=lx&gt;=r.left&amp;&amp;lx&lt;=r.right&amp;&amp;ly&gt;=r.top&amp;&amp;ly&lt;=r.bottom;
+   /* once the edge being aimed at is on screen, stop scrolling under the finger */
+   if(inside&amp;&amp;((sp&gt;0&amp;&amp;r.bottom&lt;=H+2)||(sp&lt;0&amp;&amp;r.top&gt;=-2)))sp=0}
+  if(sp){window.scrollBy(0,sp);
+   const shown=onHover&amp;&amp;onHover(lx,ly,sx,sy);
+   if(ghost)ghost.style.display=shown?&#x27;none&#x27;:&#x27;&#x27;}
   raf=requestAnimationFrame(autoScroll)};
  const move=ev=&gt;{lx=ev.clientX;ly=ev.clientY;
   if(!started){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)&lt;9)return;
    started=true;ghost=document.createElement(&#x27;div&#x27;);ghost.id=&#x27;ghost&#x27;;ghost.textContent=label();
    document.body.appendChild(ghost);raf=requestAnimationFrame(autoScroll)}
   ghost.style.left=ev.clientX+&#x27;px&#x27;;ghost.style.top=ev.clientY+&#x27;px&#x27;;
-  if(onHover)onHover(ev.clientX,ev.clientY)};
+  const shown=onHover&amp;&amp;onHover(ev.clientX,ev.clientY,sx,sy);
+  ghost.style.display=shown?&#x27;none&#x27;:&#x27;&#x27;};
  const up=ev=&gt;{window.removeEventListener(&#x27;pointermove&#x27;,move);
   window.removeEventListener(&#x27;pointerup&#x27;,up);window.removeEventListener(&#x27;pointercancel&#x27;,up);
   if(raf)cancelAnimationFrame(raf);
-  if(ghost)ghost.remove();
+  if(ghost)ghost.remove();hidePreview();
   document.querySelectorAll(&#x27;.zone.drop&#x27;).forEach(z=&gt;z.classList.remove(&#x27;drop&#x27;));
   const sp2=$(&#x27;space&#x27;);if(sp2)sp2.classList.remove(&#x27;drop&#x27;);
-  if(started){_dragEnd=Date.now();onDrop(ev.clientX,ev.clientY)}};
+  if(started){_dragEnd=Date.now();onDrop(ev.clientX,ev.clientY,sx,sy)}};
  window.addEventListener(&#x27;pointermove&#x27;,move);
  window.addEventListener(&#x27;pointerup&#x27;,up);window.addEventListener(&#x27;pointercancel&#x27;,up)})}
-const inRect=(x,y,r)=&gt;x&gt;=r.left&amp;&amp;x&lt;=r.right&amp;&amp;y&gt;=r.top&amp;&amp;y&lt;=r.bottom;
-function spaceAt(x,y){const r=$(&#x27;space&#x27;).getBoundingClientRect();
- if(!inRect(x,y,r))return null;
+const SPACE_EDGE=44; /* drop tolerance outside the space, clamped onto the edge */
+function spaceAt(x,y,pad){const r=$(&#x27;space&#x27;).getBoundingClientRect();
+ const m=pad==null?SPACE_EDGE:pad;
+ if(x&lt;r.left-m||x&gt;r.right+m||y&lt;r.top-m||y&gt;r.bottom+m)return null;
  return{pos:clamp((x-r.left)/r.width*steps(),0,steps()),
   y:clamp((y-r.top)/r.height,0,1)}}
-function hoverSpace(x,y){const at=spaceAt(x,y);
- $(&#x27;space&#x27;).classList.toggle(&#x27;drop&#x27;,!!at);
- $(&#x27;spaceZone&#x27;).classList.toggle(&#x27;drop&#x27;,!!at)}
-/* tap empty space: place the selected sound there */
-$(&#x27;space&#x27;).addEventListener(&#x27;click&#x27;,ev=&gt;{
- if(Date.now()-_dragEnd&lt;250)return;
- if(ev.target!==$(&#x27;space&#x27;)&amp;&amp;!ev.target.classList.contains(&#x27;band&#x27;)
-  &amp;&amp;!ev.target.classList.contains(&#x27;gl&#x27;))return;
- const at=spaceAt(ev.clientX,ev.clientY);if(!at)return;
- audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();
- if(!selMat){msg(&#x27;select a pad or material first&#x27;);return}
- placeMat(selMat,selSlice,at);msg(mats[selMat].name+&#x27; -&gt; space&#x27;)});
+function hidePreview(){const pv=$(&#x27;preview&#x27;);if(pv)pv.remove();
+ $(&#x27;space&#x27;).classList.remove(&#x27;drop&#x27;);$(&#x27;spaceZone&#x27;).classList.remove(&#x27;drop&#x27;)}
+/* live preview of the waveform at the exact position it will be placed:
+   head at the finger (free) or snapped (grid), same geometry as the clip */
+function showPreviewAt(mid,slice,edit,at){const sp=$(&#x27;space&#x27;);
+ sp.classList.add(&#x27;drop&#x27;);$(&#x27;spaceZone&#x27;).classList.add(&#x27;drop&#x27;);
+ const p=snapPos(at);
+ let el=$(&#x27;preview&#x27;);
+ if(!el){el=document.createElement(&#x27;div&#x27;);el.id=&#x27;preview&#x27;;
+  el.className=&#x27;clip preview&#x27;;el.innerHTML=&#x27;&lt;canvas width=&quot;240&quot; height=&quot;56&quot;&gt;&lt;/canvas&gt;&#x27;;
+  sp.appendChild(el)}
+ clipGeom(el,el.querySelector(&#x27;canvas&#x27;),p.start,p.y,durSteps(mid,slice,edit));
+ clipPeaks(el.querySelector(&#x27;canvas&#x27;),
+  {id:&#x27;preview&#x27;,mid,slice,edit:edit?cloneEdit(edit):defEdit()});
+ return true}
+function showPreview(mid,slice,edit,x,y){const at=spaceAt(x,y);
+ if(!at){hidePreview();return false}
+ return showPreviewAt(mid,slice,edit,at)}
 /* ---------- edit wave grid: drag trim / slice-cut lines ---------- */
 let _gridActive=false;
 function waveHandles(){const clip=selClipObj();if(!clip)return[];const e=clip.edit;ensureCuts(e);
@@ -3380,28 +3506,54 @@ $(&#x27;wave&#x27;).addEventListener(&#x27;pointerdown&#x27;,e=&gt;{const clip=s
 dragify($(&#x27;wave&#x27;),()=&gt;{const c=selClipObj();return c&amp;&amp;mats[c.mid]?mats[c.mid].name:&#x27;wave&#x27;},
  (x,y)=&gt;{const clip=selClipObj();const at=spaceAt(x,y);
   if(!clip||!at)return;audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();
-  placeMat(clip.mid,clip.slice,at,clip.edit);msg(&#x27;copy placed&#x27;)},
- hoverSpace,()=&gt;_gridActive||!selClipObj());
+  placeMat(clip.mid,clip.slice,at,clip.edit);msg(&#x27;placed&#x27;)},
+ (x,y)=&gt;{const c=selClipObj();
+  return c?showPreview(c.mid,c.slice,c.edit,x,y):false},
+ ()=&gt;_gridActive||!selClipObj());
 /* ---------- wire ---------- */
 $(&#x27;veil&#x27;).onclick=()=&gt;{audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();
  $(&#x27;veil&#x27;).classList.add(&#x27;gone&#x27;);requestPads()};
 $(&#x27;play&#x27;).onclick=()=&gt;playing?stop():play();
 $(&#x27;stop&#x27;).onclick=stop;
+/* ---------- airplay output (same scheme as Glitch/Beat) ---------- */
+const AP={on:false,el:null,dest:null};
+function apSupported(el){return !!(el&amp;&amp;(el.webkitShowPlaybackTargetPicker||(el.remote&amp;&amp;el.remote.prompt)))}
+function apToggle(){if(window.parent!==window){try{parent.postMessage({type:&#x27;gg-airplay&#x27;},&#x27;*&#x27;)}catch(e){}return}
+ if(AP.on){AP.on=false;
+  if(AP.dest&amp;&amp;AC){try{outNode.disconnect(AP.dest)}catch(e){}AP.dest=null;
+   try{outNode.connect(AC.destination)}catch(e){}}
+  if(AP.el){try{AP.el.pause()}catch(e){}AP.el.srcObject=null}
+  $(&#x27;airplay&#x27;).classList.remove(&#x27;act&#x27;);return}
+ audio();if(AC.state===&#x27;suspended&#x27;)AC.resume();
+ if(!AC.createMediaStreamDestination)return;
+ const el=document.createElement(&#x27;audio&#x27;);el.setAttribute(&#x27;x-webkit-airplay&#x27;,&#x27;allow&#x27;);
+ if(!apSupported(el))return; /* unsupported: keep direct output */
+ AP.el=el;AP.dest=AC.createMediaStreamDestination();outNode.connect(AP.dest);
+ try{outNode.disconnect(AC.destination)}catch(e){}
+ el.srcObject=AP.dest.stream;
+ try{const p=el.play();if(p&amp;&amp;p.catch)p.catch(()=&gt;{})}catch(e){}
+ AP.on=true;$(&#x27;airplay&#x27;).classList.add(&#x27;act&#x27;);
+ try{if(el.webkitShowPlaybackTargetPicker)el.webkitShowPlaybackTargetPicker();
+ else el.remote.prompt().catch(()=&gt;{})}catch(e){}}
+addEventListener(&#x27;message&#x27;,e=&gt;{if(e.data&amp;&amp;e.data.type===&#x27;gg-airplay-state&#x27;){
+ AP.on=!!e.data.on;$(&#x27;airplay&#x27;).classList.toggle(&#x27;act&#x27;,AP.on)}});
+window.__ggOut=()=&gt;AC?{c:AC,node:outNode}:null;
+$(&#x27;airplay&#x27;).onclick=apToggle;
 $(&#x27;gridBtn&#x27;).onclick=()=&gt;{gridMode=!gridMode;
  $(&#x27;gridBtn&#x27;).classList.toggle(&#x27;act&#x27;,gridMode);
- msg(gridMode?&#x27;grid mode: placement snaps to the grid&#x27;:&#x27;free placement&#x27;);save()};
+ msg(gridMode?&#x27;grid&#x27;:&#x27;free&#x27;);save()};
 $(&#x27;bpm&#x27;).oninput=e=&gt;{const old=bpm;bpm=+e.target.value;$(&#x27;bpmv&#x27;).textContent=bpm;
  if(playing&amp;&amp;AC){const pos=(AC.currentTime-epoch)/(60/old/4);
   epoch=AC.currentTime-pos*(60/bpm/4)}
  applyRowFx();renderSpace();save()};
 $(&#x27;swing&#x27;).oninput=e=&gt;{swing=+e.target.value/100;$(&#x27;swv&#x27;).textContent=e.target.value;save()};
-$(&#x27;sync&#x27;).onclick=()=&gt;{requestPads();msg(&#x27;syncing pads…&#x27;)};
+$(&#x27;sync&#x27;).onclick=()=&gt;{requestPads();msg(&#x27;sync&#x27;)};
 $(&#x27;demo&#x27;).onclick=demoSounds;
 $(&#x27;file&#x27;).onchange=async e=&gt;{const f=e.target.files[0];if(!f)return;audio();
  const buf=await AC.decodeAudioData(await f.arrayBuffer());
  const l=buf.getChannelData(0).slice(),r=buf.numberOfChannels&gt;1?buf.getChannelData(1).slice():l.slice();
  const id=&#x27;file-&#x27;+Date.now();addMat(id,f.name.replace(/\.[^.]+$/,&#x27;&#x27;),&#x27;file&#x27;,buf.sampleRate,l,r);
- selectMat(id);renderAll();save();msg(&#x27;imported &#x27;+f.name)};
+ selectMat(id);renderAll();save();msg(&#x27;imported&#x27;)};
 const editBind=(id,fn)=&gt;{$(id).oninput=e=&gt;{const clip=selClipObj();if(!clip)return;
  fn(clip.edit,+e.target.value);syncEditUI();drawWave();renderSpace();save()}};
 editBind(&#x27;trim0&#x27;,(e,v)=&gt;{e.t0=Math.min(v/100,e.t1-.05)});
@@ -3424,30 +3576,23 @@ $(&#x27;audition&#x27;).onclick=()=&gt;{const clip=selClipObj();if(!clip)return;
 $(&#x27;dup&#x27;).onclick=()=&gt;{const clip=selClipObj();if(!clip)return;
  const at={pos:Math.min(clip.start+1,steps()-1),y:clip.y};
  const keep=gridMode;gridMode=false;placeMat(clip.mid,clip.slice,at,clip.edit);
- gridMode=keep;msg(&#x27;duplicated&#x27;)};
+ gridMode=keep;msg(&#x27;placed&#x27;)};
 $(&#x27;delClip&#x27;).onclick=()=&gt;{const clip=selClipObj();if(!clip)return;
  clips=clips.filter(c=&gt;c!==clip);selClip=null;
- renderSpace();syncEditUI();drawWave();save();msg(&#x27;clip removed&#x27;)};
-$(&#x27;clearAll&#x27;).onclick=()=&gt;{clips=[];selClip=null;
- renderSpace();syncEditUI();drawWave();save()};
-const rowBind=(id,key)=&gt;{$(id).oninput=e=&gt;{rows[selRow][key]=+e.target.value/100;
- audio();applyRowFx();save()}};
-rowBind(&#x27;rvol&#x27;,&#x27;vol&#x27;);rowBind(&#x27;rcut&#x27;,&#x27;cut&#x27;);rowBind(&#x27;rdrive&#x27;,&#x27;drive&#x27;);
-rowBind(&#x27;recho&#x27;,&#x27;echo&#x27;);rowBind(&#x27;rroom&#x27;,&#x27;room&#x27;);
-$(&#x27;rmute&#x27;).onclick=()=&gt;{rows[selRow].mute=!rows[selRow].mute;
- audio();applyRowFx();renderRowFx();save()};
+ renderSpace();syncEditUI();drawWave();save();msg(&#x27;removed&#x27;)};
 $(&#x27;expG&#x27;).onclick=()=&gt;{download(&#x27;glitch-garden-loop.ggarden&#x27;,
- new Blob([JSON.stringify(state(true))],{type:&#x27;application/json&#x27;}));msg(&#x27;.ggarden exported&#x27;)};
-$(&#x27;expW&#x27;).onclick=()=&gt;exportWav().catch(e=&gt;msg(&#x27;wav export failed&#x27;));
+ new Blob([JSON.stringify(state(true))],{type:&#x27;application/json&#x27;}));msg(&#x27;exported&#x27;)};
+$(&#x27;expW&#x27;).onclick=()=&gt;exportWav().catch(e=&gt;msg(&#x27;failed&#x27;));
 $(&#x27;impG&#x27;).onchange=async e=&gt;{const f=e.target.files[0];if(!f)return;
- try{loadState(JSON.parse(await f.text()));renderAll();save();msg(&#x27;imported&#x27;)}catch(err){msg(&#x27;import failed&#x27;)}};
-$(&#x27;readme&#x27;).onclick=()=&gt;{$(&#x27;sheetbody&#x27;).innerHTML=README;$(&#x27;sheet&#x27;).classList.add(&#x27;open&#x27;)};
+ try{loadState(JSON.parse(await f.text()));renderAll();save();msg(&#x27;imported&#x27;)}catch(err){msg(&#x27;failed&#x27;)}};
+$(&#x27;readme&#x27;).onclick=()=&gt;{$(&#x27;sh_read&#x27;).innerHTML=README;$(&#x27;sheet&#x27;).classList.add(&#x27;open&#x27;)};
 $(&#x27;sheetx&#x27;).onclick=()=&gt;$(&#x27;sheet&#x27;).classList.remove(&#x27;open&#x27;);
-const README=`&lt;h3&gt;loop core&lt;/h3&gt;&lt;p&gt;loop core は、glitch core と beat core で作った音を素材にして、数小節のループを組む場所です。画面は glitch pads、beat pads、配置空間（space）、編集スペース（edit）の四つに分かれています。&lt;/p&gt;
-&lt;h3&gt;glitch pads / beat pads&lt;/h3&gt;&lt;p&gt;それぞれの core のサウンドパッド（store で登録した音）が並びます。タップで再生と選択をします。パッドをドラッグして配置空間へ持っていくと、その場所に波形が置かれます。ドラッグ中にページの下まで持っていくと、ページが緩やかに下へ移動します。core 側で音を登録し直したら sync pads で取り込み直してください。元のパッドは壊れません。単体ファイルで開いた時は demo sounds や import audio で素材を用意できます。&lt;/p&gt;
-&lt;h3&gt;space（配置空間）&lt;/h3&gt;&lt;p&gt;スマホ一画面いっぱいの空間です。横が時間で、音をドラッグ&amp;ドロップで自由に配置していきます。配置した場所に波形が表示され、play を押すと配置に応じて音が鳴り、プレイヘッドが左から右へ進みます。grid を押してグリッドモードにすると、配置が16分音符のグリッドと段の中央に吸着します。空いている場所をタップすると、選択中の音がそこに置かれます。波形はドラッグで移動でき、空間の外へドラッグすると消えます。1／2／4小節を選べ、bpm と swing に従ってループ再生します。空間は4つの段に分かれていて、段ごとに vol、mute、cut（フィルター）、drive（歪み）、echo、room が付いています。&lt;/p&gt;
-&lt;h3&gt;edit（編集スペース）&lt;/h3&gt;&lt;p&gt;配置空間に置かれた波形をタップすると、編集スペースでその波形を編集できます。pitch（ピッチシフト）、stretch（ピッチを保ったまま長さ変更）、velocity（強さ）、repeat と repeat gap（連打の回数と間隔。間隔は16分音符単位で、4で1拍）、gate（長さ）、trim、reverse（逆再生）、phase（位相反転）、solo、mute が調整できます。波形の上のグリッド線をドラッグして trim とスライスの切り位置を動かすこともできます。編集はその波形だけに効きます。波形をドラッグして配置空間へ戻すと、コピーが置かれます。&lt;/p&gt;
-&lt;h3&gt;保存と書き出し&lt;/h3&gt;&lt;p&gt;状態は自動で保存されます。export .ggarden は素材と配置を含むプロジェクト、export wav はループ1周分の音声です。import .ggarden で読み戻せます。&lt;/p&gt;`;
+const README=`&lt;div class=&quot;asgh&quot;&gt;loop core&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;loop core は、glitch core と beat core で作った音を素材にして、数小節のループを組む場所です。画面は glitch pads、beat pads、配置空間（space）、編集スペース（edit）の四つに分かれています。&lt;/p&gt;
+&lt;div class=&quot;asgh&quot;&gt;glitch pads / beat pads&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;それぞれの core のサウンドパッド（store で登録した音）が並びます。タップで再生と選択をします。パッドをドラッグして配置空間へ持っていくと、指の位置に置かれる波形がそのまま表示され、指を離した場所に波形の先頭が合って置かれます。ドラッグ中にページの下まで持っていくと、ページが緩やかに下へ移動します。core 側で音を登録し直したら sync で取り込み直してください。元のパッドは壊れません。単体ファイルで開いた時は demo や import で素材を用意できます。&lt;/p&gt;
+&lt;div class=&quot;asgh&quot;&gt;space（配置空間）&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;スマホ一画面いっぱいの空間です。横が時間で、音をドラッグ&amp;ドロップで自由に配置していきます。配置した場所には枠や名前なしで波形だけが置かれ、play を押すと配置に応じて音が鳴り、プレイヘッドが左から右へ進みます。grid を押してグリッドモードにすると、配置が16分音符のグリッドと段の中央に吸着し、表示される波形も吸着した位置に出ます。配置はサウンドパッドからのドラッグ&amp;ドロップで行います。選択中の波形は濃く光り、solo の波形は水色に光り、mute の波形は薄くなります。空間の端の少し外で離しても、端に置かれます。波形はドラッグで移動でき、移動中も置かれる位置に波形が表示されます。空間の大きく外へドラッグすると消えます。1／2／4小節を選べ、bpm と swing に従ってループ再生します。&lt;/p&gt;
+&lt;div class=&quot;asgh&quot;&gt;edit（編集スペース）&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;配置空間に置かれた波形をタップすると、編集スペースでその波形を編集できます。pitch（ピッチシフト）、stretch（ピッチを保ったまま長さ変更）、velocity（強さ）、repeat と gap（連打の回数と間隔。間隔は16分音符単位で、4で1拍）、gate（長さ）、trim、reverse（逆再生）、phase（位相反転）、solo、mute が調整できます。波形の上のグリッド線をドラッグして trim とスライスの切り位置を動かすこともできます。編集はその波形だけに効きます。波形をドラッグして配置空間へ戻すと、コピーが置かれます。&lt;/p&gt;
+&lt;div class=&quot;asgh&quot;&gt;airplay&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;space の airplay を押すと、出力先を選ぶ画面が出ます。AirPlay 対応のスピーカーや Apple TV などを選ぶと、音がそちらから鳴ります。glitch／beat／loop の3つの core の音がまとめて送られます。もう一度 airplay を押すと、端末本体の出力に戻ります。AirPlay では音が少し遅れて届きます。export wav には影響しません。対応していない環境で押しても何も起きず、今まで通り端末から鳴ります。&lt;/p&gt;
+&lt;div class=&quot;asgh&quot;&gt;保存と書き出し&lt;/div&gt;&lt;p class=&quot;rdp&quot;&gt;状態は自動で保存されます。export .ggarden は素材と配置を含むプロジェクト、export wav はループ1周分の音声です。import で読み戻せます。&lt;/p&gt;`;
 /* ---------- boot ---------- */
 try{loadState(JSON.parse(localStorage.getItem(&#x27;gg-loop-v1&#x27;)||&#x27;null&#x27;))}catch(e){}
 renderAll();
@@ -3459,9 +3604,50 @@ const frames={glitch:document.getElementById('fg'),beat:document.getElementById(
 const btns={glitch:document.getElementById('bg'),beat:document.getElementById('bb'),loop:document.getElementById('bl')};
 function padsOf(f){try{const sp=f.contentWindow.eval('SP');
  return sp.map(s=>s?{sr:s.sr,l:s.l,r:s.r}:null)}catch(e){return Array(12).fill(null)}}
-function sendPads(){try{frames.loop.contentWindow.postMessage(
- {type:'gg-pads',glitch:padsOf(frames.glitch),beat:padsOf(frames.beat)},'*')}catch(e){}}
-window.addEventListener('message',e=>{if(e.data&&e.data.type==='gg-pads-request')sendPads()});
+function sendPads(){const msg={type:'gg-pads',glitch:padsOf(frames.glitch),beat:padsOf(frames.beat)};
+ try{frames.loop.contentWindow.postMessage(msg,'*')}catch(e){}}
+/* ---------- airplay: one element for all three cores ----------
+   Each core's final node feeds a MediaStreamDestination in its own
+   context; the wrapper mixes the three streams into a single <audio>
+   element and the system picker chooses the AirPlay device, so hidden
+   cores follow too. Cores that start later join via gg-audio-ready.
+   Unsupported environments keep direct output (button does nothing). */
+let apOn=false,apCtx=null,apDest=null,apEl=null;const apRoutes={};
+function apSupported(el){return !!(el&&(el.webkitShowPlaybackTargetPicker||(el.remote&&el.remote.prompt)))}
+function coreOut(k){try{return frames[k].contentWindow.eval('window.__ggOut?__ggOut():null')}catch(e){return null}}
+function apRoute(k){if(apRoutes[k]||!apDest)return;const o=coreOut(k);
+ if(!o||!o.c.createMediaStreamDestination)return;
+ const msd=o.c.createMediaStreamDestination();o.node.connect(msd);
+ try{o.node.disconnect(o.c.destination)}catch(e){}
+ const src=apCtx.createMediaStreamSource(msd.stream);src.connect(apDest);
+ apRoutes[k]={o:o,msd:msd,src:src}}
+function apBroadcast(){for(const k in frames){
+  try{frames[k].contentWindow.postMessage({type:'gg-airplay-state',on:apOn},'*')}catch(e){}}
+ document.getElementById('ba').classList.toggle('act',apOn)}
+function apToggle(){if(apOn){apOn=false;
+  for(const k in apRoutes){const r=apRoutes[k];delete apRoutes[k];
+   try{r.src.disconnect()}catch(e){}
+   try{r.o.node.disconnect(r.msd)}catch(e){}
+   try{r.o.node.connect(r.o.c.destination)}catch(e){}}
+  if(apEl){try{apEl.pause()}catch(e){}apEl.srcObject=null}
+  apBroadcast();return}
+ const el=document.createElement('audio');el.setAttribute('x-webkit-airplay','allow');
+ if(!apSupported(el))return;
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ if(!apCtx){apCtx=new C();apDest=apCtx.createMediaStreamDestination()}
+ if(apCtx.state==='suspended')apCtx.resume();
+ apEl=el;el.srcObject=apDest.stream;
+ for(const k in frames)apRoute(k);
+ try{const p=el.play();if(p&&p.catch)p.catch(function(){})}catch(e){}
+ apOn=true;apBroadcast();
+ try{if(el.webkitShowPlaybackTargetPicker)el.webkitShowPlaybackTargetPicker();
+ else el.remote.prompt().catch(function(){})}catch(e){}}
+document.getElementById('ba').onclick=apToggle;
+window.addEventListener('message',e=>{if(!e.data)return;
+ if(e.data.type==='gg-pads-request')sendPads();
+ else if(e.data.type==='gg-airplay')apToggle();
+ else if(e.data.type==='gg-audio-ready'&&apOn){
+  for(const k in frames)if(frames[k].contentWindow===e.source)apRoute(k)}});
 function show(core){for(const k in frames){const off=k!==core;
  frames[k].classList.toggle('off',off);frames[k].setAttribute('aria-hidden',off);
  try{frames[k].inert=off}catch(e){}btns[k].classList.toggle('act',!off)}
@@ -3469,4 +3655,5 @@ function show(core){for(const k in frames){const off=k!==core;
  const f=frames[core];requestAnimationFrame(()=>{try{const w=f.contentWindow;
  void w.document.documentElement.offsetWidth;w.dispatchEvent(new w.Event('resize'))}catch(e){}})}
 btns.glitch.onclick=()=>show('glitch');btns.beat.onclick=()=>show('beat');btns.loop.onclick=()=>show('loop');
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body></html>
