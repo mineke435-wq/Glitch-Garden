@@ -1,7 +1,7 @@
 /* Glitch Garden service worker: cache-first app shell so the
    installed app opens offline; CDN assets (three.js, font) are
    runtime-cached stale-while-revalidate. Bump comes from content hash. */
-const CACHE='glitch-garden-b71b5dd34726';
+const CACHE='glitch-garden-00faec0f5d41';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(
  caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
